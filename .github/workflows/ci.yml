@@ -128,7 +128,9 @@ jobs:
       # Under Miri the stack guard uses its fixed-budget fallback (Miri cannot call
       # `pthread_getattr_np`), and `wide_objects_and_colliding_keys` is ignored (hours there).
       # Both steps took under 5 minutes in a local Linux container (docs/test-results.md).
-      - run: cargo miri test --lib --features conformance-tests -- runtime::tests:: runtime::arena:: runtime::shape:: runtime::value::
+      - run: >-
+          cargo miri test --lib --features conformance-tests --
+          runtime::tests:: runtime::arena:: runtime::shape:: runtime::value::
         env:
           MIRIFLAGS: -Zmiri-disable-isolation
         timeout-minutes: 60
