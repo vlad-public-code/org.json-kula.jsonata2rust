@@ -1,0 +1,160 @@
+{
+  "date": "unix:1794810456",
+  "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "os": "windows",
+  "arch": "x86_64",
+  "crates": {
+    "jsonata": "0.0.0",
+    "jsonata-core": "2.2.14",
+    "criterion": "0.8.2"
+  },
+  "profile": "bench (release, lto=fat, codegen-units=1)",
+  "ours_enabled": true,
+  "fast_mode": false,
+  "skipped_subjects": [],
+  "notes": {
+    "jsonata2rust": "compile once; Scratch reused across evaluations; write_json into a reused Vec",
+    "jsonata-core": "Expression::compile once; eval = evaluate(&JValue); e2e = from_json_str + evaluate + to_json_string",
+    "jsonata": "eval = evaluate minus input parse (replica of evaluate_timeboxed); e2e = evaluate(Some(text)) + serialize; arena recreated every 32 evaluations outside the timed region"
+  },
+  "cases": [
+    {
+      "id": "string/build",
+      "group": "micro",
+      "desc": "string building: uppercase, concatenation, $string, $join",
+      "input_bytes": 333488
+    },
+    {
+      "id": "string/split",
+      "group": "micro",
+      "desc": "$split on 2,000 sentences",
+      "input_bytes": 333488
+    },
+    {
+      "id": "string/contains",
+      "group": "micro",
+      "desc": "$contains with a string pattern",
+      "input_bytes": 333488
+    },
+    {
+      "id": "string/length",
+      "group": "micro",
+      "desc": "$join and $length over 2,000 strings",
+      "input_bytes": 333488
+    }
+  ],
+  "excluded": [
+    {
+      "subject": "jsonata",
+      "case": "string/build",
+      "reason": "error: T1006 @ 6: Attempted to invoke a non-function"
+    },
+    {
+      "subject": "jsonata",
+      "case": "string/split",
+      "reason": "error: T1006 @ 5: Attempted to invoke a non-function"
+    },
+    {
+      "subject": "jsonata",
+      "case": "string/contains",
+      "reason": "error: T1006 @ 13: Attempted to invoke a non-function"
+    },
+    {
+      "subject": "jsonata",
+      "case": "string/length",
+      "reason": "error: T1006 @ 8: Attempted to invoke a non-function"
+    }
+  ],
+  "memory": [
+    {
+      "subject": "jsonata2rust",
+      "case": "string/build",
+      "compile_retained": 10530,
+      "input_retained": 1049880,
+      "peak": 1209683
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "string/build",
+      "compile_retained": 2112,
+      "input_retained": 2111721,
+      "peak": 3745953
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "string/split",
+      "compile_retained": 6942,
+      "input_retained": 1049904,
+      "peak": 3121894
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "string/split",
+      "compile_retained": 1100,
+      "input_retained": 2111721,
+      "peak": 3744941
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "string/contains",
+      "compile_retained": 4654,
+      "input_retained": 1049904,
+      "peak": 1087729
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "string/contains",
+      "compile_retained": 664,
+      "input_retained": 2111721,
+      "peak": 3744505
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "string/length",
+      "compile_retained": 3893,
+      "input_retained": 1049904,
+      "peak": 1315549
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "string/length",
+      "compile_retained": 564,
+      "input_retained": 2111721,
+      "peak": 3744405
+    }
+  ],
+  "ran": [
+    {
+      "subject": "jsonata2rust",
+      "case": "string/build"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "string/build"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "string/split"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "string/split"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "string/contains"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "string/contains"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "string/length"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "string/length"
+    }
+  ]
+}

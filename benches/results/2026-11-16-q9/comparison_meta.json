@@ -1,0 +1,196 @@
+{
+  "date": "unix:1794811702",
+  "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "os": "windows",
+  "arch": "x86_64",
+  "crates": {
+    "jsonata": "0.0.0",
+    "jsonata-core": "2.2.14",
+    "criterion": "0.8.2"
+  },
+  "profile": "bench (release, lto=fat, codegen-units=1)",
+  "ours_enabled": true,
+  "fast_mode": false,
+  "skipped_subjects": [
+    "jsonata"
+  ],
+  "notes": {
+    "jsonata2rust": "compile once; Scratch reused across evaluations; write_json into a reused Vec",
+    "jsonata-core": "Expression::compile once; eval = evaluate(&JValue); e2e = from_json_str + evaluate + to_json_string"
+  },
+  "cases": [
+    {
+      "id": "large/sum",
+      "group": "micro",
+      "desc": "path + aggregate over 2,000 objects",
+      "input_bytes": 333488
+    },
+    {
+      "id": "large/filter",
+      "group": "micro",
+      "desc": "compound predicate over 2,000 objects",
+      "input_bytes": 333488
+    },
+    {
+      "id": "large/projection",
+      "group": "micro",
+      "desc": "object construction per element (2,000 objects out)",
+      "input_bytes": 333488
+    },
+    {
+      "id": "large/index",
+      "group": "micro",
+      "desc": "positional access",
+      "input_bytes": 333488
+    },
+    {
+      "id": "large/numbers",
+      "group": "micro",
+      "desc": "aggregates and a numeric predicate over 10,000 numbers",
+      "input_bytes": 48901
+    },
+    {
+      "id": "large/range",
+      "group": "micro",
+      "desc": "range + $map",
+      "input_bytes": 48901
+    }
+  ],
+  "excluded": [],
+  "memory": [
+    {
+      "subject": "jsonata2rust",
+      "case": "large/sum",
+      "compile_retained": 3028,
+      "input_retained": 1049904,
+      "peak": 1086103
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/sum",
+      "compile_retained": 429,
+      "input_retained": 2111721,
+      "peak": 3744270
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "large/filter",
+      "compile_retained": 5216,
+      "input_retained": 1049880,
+      "peak": 1120272
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/filter",
+      "compile_retained": 1082,
+      "input_retained": 2111721,
+      "peak": 3744923
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "large/projection",
+      "compile_retained": 4907,
+      "input_retained": 1050613,
+      "peak": 1415348
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/projection",
+      "compile_retained": 1286,
+      "input_retained": 2111721,
+      "peak": 3745127
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "large/index",
+      "compile_retained": 3938,
+      "input_retained": 1049880,
+      "peak": 1086989
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/index",
+      "compile_retained": 1088,
+      "input_retained": 2111721,
+      "peak": 3744929
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "large/numbers",
+      "compile_retained": 6988,
+      "input_retained": 164032,
+      "peak": 433292
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/numbers",
+      "compile_retained": 1270,
+      "input_retained": 400253,
+      "peak": 881643
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "large/range",
+      "compile_retained": 4246,
+      "input_retained": 164236,
+      "peak": 660731
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/range",
+      "compile_retained": 680,
+      "input_retained": 400253,
+      "peak": 1602557
+    }
+  ],
+  "ran": [
+    {
+      "subject": "jsonata2rust",
+      "case": "large/sum"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/sum"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "large/filter"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/filter"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "large/projection"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/projection"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "large/index"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/index"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "large/numbers"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/numbers"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "large/range"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/range"
+    }
+  ]
+}

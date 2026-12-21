@@ -1,0 +1,81 @@
+[package]
+name = "jsonata2rust"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "JSONata compiled to native Rust closures: fast repeated evaluation, full official test-suite conformance"
+license = "MIT"
+readme = "README.md"
+keywords = ["jsonata", "json", "query", "transform", "expression"]
+categories = ["parser-implementations", "data-structures"]
+repository = "https://github.com/vlad-public-code/org.json-kula.jsonata2rust"
+documentation = "https://docs.rs/jsonata2rust"
+# Packaging (docs/decisions.md): keep the vendored official test suite (2.3 MB, about 0.3 MB
+# compressed) so downstream users can run the conformance test; leave out raw benchmark outputs,
+# the non-Rust baseline harnesses, helper scripts, tooling and CI configuration.
+exclude = [
+    "benches/results/",
+    "benches/ports/",
+    "scripts/",
+    "tests/tools/",
+    ".github/",
+    "target*/",
+]
+
+[features]
+# Test switch, not for users: gates the jsonata2rust adapter used by the official-suite runner
+# (tests/conformance.rs), the cross-port test (tests/cross_port.rs) and benches/comparison. No effect
+# on the library: adds no API and changes no code in it.
+conformance-tests = []
+default = ["serde_json"]
+serde_json = ["dep:serde_json", "dep:serde"]
+# Opt-in native code generation through Cranelift (`CompileOptions::use_cranelift`). Needs Rust 1.97
+# (the MSRV of the Cranelift crates); without the feature the option is accepted and ignored.
+cranelift = ["dep:cranelift-codegen", "dep:cranelift-frontend", "dep:cranelift-module", "dep:cranelift-jit", "dep:cranelift-native"]
+
+[dependencies]
+cranelift-codegen = { version = "0.138", optional = true }
+cranelift-frontend = { version = "0.138", optional = true }
+cranelift-module = { version = "0.138", optional = true }
+cranelift-jit = { version = "0.138", optional = true }
+cranelift-native = { version = "0.138", optional = true }
+bumpalo = { version = "3.16", features = ["collections"] }
+regex = "1"
+ryu = "1"
+fancy-regex = "0.21"
+serde = { version = "1", optional = true }
+serde_json = { version = "1", optional = true }
+
+[dev-dependencies]
+# Test and benchmark infrastructure only (not part of the published library). Pinned exactly (SPEC 8.1).
+serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+# johanventer/jsonata-rust, published on crates.io as `jsonata` 0.0.0 (renamed here so it does not clash with ours)
+jsonata_rust = { package = "jsonata", version = "=0.0.0" }
+jsonata-core = "=2.3.4"
+criterion = { version = "=0.8.2", default-features = false, features = ["cargo_bench_support", "plotters"] }
+
+[[test]]
+name = "conformance"
+path = "tests/conformance.rs"
+
+# Scores the two existing Rust crates on the official suite (custom main, child-process isolation).
+[[test]]
+name = "crates_conformance"
+path = "tests/crates_conformance.rs"
+harness = false
+
+[[bench]]
+name = "comparison"
+path = "benches/comparison/main.rs"
+harness = false
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "unwind"
+debug = 1
+
+[profile.bench]
+inherits = "release"

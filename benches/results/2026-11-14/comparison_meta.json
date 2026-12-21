@@ -1,0 +1,792 @@
+{
+  "date": "unix:1794660498",
+  "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "os": "windows",
+  "arch": "x86_64",
+  "crates": {
+    "jsonata": "0.0.0",
+    "jsonata-core": "2.2.14",
+    "criterion": "0.8.2"
+  },
+  "profile": "bench (release, lto=fat, codegen-units=1)",
+  "ours_enabled": false,
+  "fast_mode": false,
+  "notes": {
+    "jsonata-core": "Expression::compile once; eval = evaluate(&JValue); e2e = from_json_str + evaluate + to_json_string",
+    "jsonata": "eval = evaluate minus input parse (replica of evaluate_timeboxed); e2e = evaluate(Some(text)) + serialize; arena recreated every 32 evaluations outside the timed region"
+  },
+  "cases": [
+    {
+      "id": "family/analytical",
+      "group": "fixture",
+      "desc": "The shared analytical fixture of the Java and JS ports (~200 sub-expressions, small company dataset).",
+      "input_bytes": 6316
+    },
+    {
+      "id": "family/analytical-reduced",
+      "group": "reduced",
+      "desc": "The fixture with $average/$round/$join/$distinct rewritten so that all three Rust crates can run it.",
+      "input_bytes": 6316
+    },
+    {
+      "id": "orders/field",
+      "group": "micro",
+      "desc": "single field path (fixed per-evaluation overhead)",
+      "input_bytes": 32987
+    },
+    {
+      "id": "orders/path",
+      "group": "micro",
+      "desc": "path navigation over 200 x 3 nested arrays",
+      "input_bytes": 32987
+    },
+    {
+      "id": "orders/predicate",
+      "group": "micro",
+      "desc": "predicate filter",
+      "input_bytes": 32987
+    },
+    {
+      "id": "orders/aggregate",
+      "group": "micro",
+      "desc": "aggregation over a path with arithmetic",
+      "input_bytes": 32987
+    },
+    {
+      "id": "orders/map-filter",
+      "group": "micro",
+      "desc": "map with a lambda and nested filter",
+      "input_bytes": 32987
+    },
+    {
+      "id": "orders/sort",
+      "group": "micro",
+      "desc": "order-by on 600 items",
+      "input_bytes": 32987
+    },
+    {
+      "id": "hof/map-sum",
+      "group": "micro",
+      "desc": "$map over 2,000 objects",
+      "input_bytes": 333488
+    },
+    {
+      "id": "hof/filter-count",
+      "group": "micro",
+      "desc": "$filter over 2,000 objects",
+      "input_bytes": 333488
+    },
+    {
+      "id": "hof/reduce",
+      "group": "micro",
+      "desc": "$reduce over 10,000 numbers",
+      "input_bytes": 48901
+    },
+    {
+      "id": "hof/tail-recursion",
+      "group": "micro",
+      "desc": "tail-recursive lambda, 1,000 iterations",
+      "input_bytes": 32987
+    },
+    {
+      "id": "hof/sort-fn",
+      "group": "micro",
+      "desc": "$sort with comparator lambda, 10,000 numbers",
+      "input_bytes": 48901
+    },
+    {
+      "id": "string/build",
+      "group": "micro",
+      "desc": "string building: uppercase, concatenation, $string, $join",
+      "input_bytes": 333488
+    },
+    {
+      "id": "string/split",
+      "group": "micro",
+      "desc": "$split on 2,000 sentences",
+      "input_bytes": 333488
+    },
+    {
+      "id": "string/contains",
+      "group": "micro",
+      "desc": "$contains with a string pattern",
+      "input_bytes": 333488
+    },
+    {
+      "id": "string/length",
+      "group": "micro",
+      "desc": "$join and $length over 2,000 strings",
+      "input_bytes": 333488
+    },
+    {
+      "id": "regex/test",
+      "group": "micro",
+      "desc": "regex test in a predicate",
+      "input_bytes": 333488
+    },
+    {
+      "id": "regex/replace",
+      "group": "micro",
+      "desc": "regex $replace on 2,000 sentences",
+      "input_bytes": 333488
+    },
+    {
+      "id": "regex/match",
+      "group": "micro",
+      "desc": "regex $match on 2,000 sentences",
+      "input_bytes": 333488
+    },
+    {
+      "id": "group/sum",
+      "group": "micro",
+      "desc": "group-by with an aggregate",
+      "input_bytes": 333488
+    },
+    {
+      "id": "group/nested",
+      "group": "micro",
+      "desc": "group-by building an object per group",
+      "input_bytes": 333488
+    },
+    {
+      "id": "sort/multi",
+      "group": "micro",
+      "desc": "multi-key sort of 2,000 objects, first ten ids",
+      "input_bytes": 333488
+    },
+    {
+      "id": "sort/desc",
+      "group": "micro",
+      "desc": "descending sort of 2,000 objects",
+      "input_bytes": 333488
+    },
+    {
+      "id": "transform/update",
+      "group": "micro",
+      "desc": "transform operator copying 2,000 objects",
+      "input_bytes": 333488
+    },
+    {
+      "id": "large/sum",
+      "group": "micro",
+      "desc": "path + aggregate over 2,000 objects",
+      "input_bytes": 333488
+    },
+    {
+      "id": "large/filter",
+      "group": "micro",
+      "desc": "compound predicate over 2,000 objects",
+      "input_bytes": 333488
+    },
+    {
+      "id": "large/projection",
+      "group": "micro",
+      "desc": "object construction per element (2,000 objects out)",
+      "input_bytes": 333488
+    },
+    {
+      "id": "large/index",
+      "group": "micro",
+      "desc": "positional access",
+      "input_bytes": 333488
+    },
+    {
+      "id": "large/numbers",
+      "group": "micro",
+      "desc": "aggregates and a numeric predicate over 10,000 numbers",
+      "input_bytes": 48901
+    },
+    {
+      "id": "large/range",
+      "group": "micro",
+      "desc": "range + $map",
+      "input_bytes": 48901
+    }
+  ],
+  "excluded": [
+    {
+      "subject": "jsonata",
+      "case": "family/analytical",
+      "reason": "error: T1006 @ 313: Attempted to invoke a non-function"
+    },
+    {
+      "subject": "jsonata",
+      "case": "orders/map-filter",
+      "reason": "error: T1006 @ 0: Attempted to invoke a non-function"
+    },
+    {
+      "subject": "jsonata",
+      "case": "orders/sort",
+      "reason": "panic: not implemented: Sorts not yet implemented"
+    },
+    {
+      "subject": "jsonata",
+      "case": "hof/map-sum",
+      "reason": "error: T1006 @ 5: Attempted to invoke a non-function"
+    },
+    {
+      "subject": "jsonata",
+      "case": "hof/reduce",
+      "reason": "error: T1006 @ 0: Attempted to invoke a non-function"
+    },
+    {
+      "subject": "jsonata",
+      "case": "hof/sort-fn",
+      "reason": "error: T1006 @ 0: Attempted to invoke a non-function"
+    },
+    {
+      "subject": "jsonata",
+      "case": "string/build",
+      "reason": "error: T1006 @ 6: Attempted to invoke a non-function"
+    },
+    {
+      "subject": "jsonata",
+      "case": "string/split",
+      "reason": "error: T1006 @ 5: Attempted to invoke a non-function"
+    },
+    {
+      "subject": "jsonata",
+      "case": "string/contains",
+      "reason": "error: T1006 @ 13: Attempted to invoke a non-function"
+    },
+    {
+      "subject": "jsonata",
+      "case": "string/length",
+      "reason": "error: T1006 @ 8: Attempted to invoke a non-function"
+    },
+    {
+      "subject": "jsonata",
+      "case": "regex/test",
+      "reason": "error: S0211 @ 29: The symbol `/` cannot be used as a unary operator"
+    },
+    {
+      "subject": "jsonata",
+      "case": "regex/replace",
+      "reason": "error: S0211 @ 58: The symbol `/` cannot be used as a unary operator"
+    },
+    {
+      "subject": "jsonata",
+      "case": "regex/match",
+      "reason": "error: S0211 @ 54: The symbol `/` cannot be used as a unary operator"
+    },
+    {
+      "subject": "jsonata",
+      "case": "sort/multi",
+      "reason": "panic: not implemented: Sorts not yet implemented"
+    },
+    {
+      "subject": "jsonata",
+      "case": "sort/desc",
+      "reason": "panic: not implemented: Sorts not yet implemented"
+    },
+    {
+      "subject": "jsonata",
+      "case": "transform/update",
+      "reason": "panic: not implemented: TODO: node kind not yet supported: Transform {\n    pattern: Ast {\n        kind: Path(\n            [\n                Ast {\n                    kind: Name(\n                        \"items\",\n                    ),\n                    char_index: 7,\n                    keep_array: false,\n                    cons_array: false,\n                    keep_singleton_array: false,\n                    group_by: None,\n                    predicates: None,\n                    stages: None,\n                },\n            ],\n        ),\n        char_index: 7,\n        keep_array: false,\n        cons_array: false,\n        keep_singleton_array: false,\n        group_by: None,\n        predicates: None,\n        stages: None,\n    },\n    update: Ast {\n        kind: Unary(\n            ObjectConstructor(\n                [\n                    (\n                        Ast {\n                            kind: String(\n                                \"total\",\n                            ),\n                            char_index: 14,\n                            keep_array: false,\n                            cons_array: false,\n                            keep_singleton_array: false,\n                            group_by: None,\n                            predicates: None,\n                            stages: None,\n                        },\n                        Ast {\n                            kind: Binary(\n                                Multiply,\n                                Ast {\n                                    kind: Path(\n                                        [\n                                            Ast {\n                                                kind: Name(\n                                                    \"price\",\n                                                ),\n                                                char_index: 23,\n                                                keep_array: false,\n                                                cons_array: false,\n                                                keep_singleton_array: false,\n                                                group_by: None,\n                                                predicates: None,\n                                                stages: None,\n                                            },\n                                        ],\n                                    ),\n                                    char_index: 23,\n                                    keep_array: false,\n                                    cons_array: false,\n                                    keep_singleton_array: false,\n                                    group_by: None,\n                                    predicates: None,\n                                    stages: None,\n                                },\n                                Ast {\n                                    kind: Path(\n                                        [\n                                            Ast {\n                                                kind: Name(\n                                                    \"qty\",\n                                                ),\n                                                char_index: 31,\n                                                keep_array: false,\n                                                cons_array: false,\n                                                keep_singleton_array: false,\n                                                group_by: None,\n                                                predicates: None,\n                                                stages: None,\n                                            },\n                                        ],\n                                    ),\n                                    char_index: 31,\n                                    keep_array: false,\n                                    cons_array: false,\n                                    keep_singleton_array: false,\n                                    group_by: None,\n                                    predicates: None,\n                                    stages: None,\n                                },\n                            ),\n                            char_index: 29,\n                            keep_array: false,\n                            cons_array: false,\n                            keep_singleton_array: false,\n                            group_by: None,\n                            predicates: None,\n                            stages: None,\n                        },\n                    ),\n                ],\n            ),\n        ),\n        char_index: 13,\n        keep_array: false,\n        cons_array: false,\n        keep_singleton_array: false,\n        group_by: None,\n        predicates: None,\n        stages: None,\n    },\n    delete: None,\n}"
+    },
+    {
+      "subject": "jsonata",
+      "case": "large/range",
+      "reason": "error: T1006 @ 5: Attempted to invoke a non-function"
+    }
+  ],
+  "memory": [
+    {
+      "subject": "jsonata-core",
+      "case": "family/analytical",
+      "compile_retained": 74965,
+      "input_retained": 36879,
+      "peak": 148581
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "family/analytical-reduced",
+      "compile_retained": 82994,
+      "input_retained": 36879,
+      "peak": 161458
+    },
+    {
+      "subject": "jsonata",
+      "case": "family/analytical-reduced",
+      "compile_retained": 250429,
+      "input_retained": null,
+      "peak": 1386952
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/field",
+      "compile_retained": 635,
+      "input_retained": 331676,
+      "peak": 582127
+    },
+    {
+      "subject": "jsonata",
+      "case": "orders/field",
+      "compile_retained": 1059,
+      "input_retained": null,
+      "peak": 3639852
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/path",
+      "compile_retained": 732,
+      "input_retained": 331676,
+      "peak": 582224
+    },
+    {
+      "subject": "jsonata",
+      "case": "orders/path",
+      "compile_retained": 748,
+      "input_retained": null,
+      "peak": 3639541
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/predicate",
+      "compile_retained": 1129,
+      "input_retained": 331676,
+      "peak": 582621
+    },
+    {
+      "subject": "jsonata",
+      "case": "orders/predicate",
+      "compile_retained": 1553,
+      "input_retained": null,
+      "peak": 3640346
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/aggregate",
+      "compile_retained": 1411,
+      "input_retained": 331676,
+      "peak": 582903
+    },
+    {
+      "subject": "jsonata",
+      "case": "orders/aggregate",
+      "compile_retained": 2838,
+      "input_retained": null,
+      "peak": 4645358
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/map-filter",
+      "compile_retained": 1482,
+      "input_retained": 331676,
+      "peak": 582974
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/sort",
+      "compile_retained": 1313,
+      "input_retained": 331676,
+      "peak": 582805
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/map-sum",
+      "compile_retained": 1382,
+      "input_retained": 2111721,
+      "peak": 3745223
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/filter-count",
+      "compile_retained": 1643,
+      "input_retained": 2111721,
+      "peak": 3745484
+    },
+    {
+      "subject": "jsonata",
+      "case": "hof/filter-count",
+      "compile_retained": 4926,
+      "input_retained": null,
+      "peak": 34261053
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/reduce",
+      "compile_retained": 603,
+      "input_retained": 400253,
+      "peak": 880976
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/tail-recursion",
+      "compile_retained": 1264,
+      "input_retained": 331676,
+      "peak": 582756
+    },
+    {
+      "subject": "jsonata",
+      "case": "hof/tail-recursion",
+      "compile_retained": 5071,
+      "input_retained": null,
+      "peak": 6075472
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/sort-fn",
+      "compile_retained": 865,
+      "input_retained": 400253,
+      "peak": 1202644
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "string/build",
+      "compile_retained": 2112,
+      "input_retained": 2111721,
+      "peak": 3745953
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "string/split",
+      "compile_retained": 1100,
+      "input_retained": 2111721,
+      "peak": 3744941
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "string/contains",
+      "compile_retained": 664,
+      "input_retained": 2111721,
+      "peak": 3744505
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "string/length",
+      "compile_retained": 564,
+      "input_retained": 2111721,
+      "peak": 3744405
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "regex/test",
+      "compile_retained": 668,
+      "input_retained": 2111721,
+      "peak": 3744509
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "regex/replace",
+      "compile_retained": 1239,
+      "input_retained": 2111721,
+      "peak": 3745080
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "regex/match",
+      "compile_retained": 1107,
+      "input_retained": 2111721,
+      "peak": 3744948
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "group/sum",
+      "compile_retained": 805,
+      "input_retained": 2111721,
+      "peak": 3744646
+    },
+    {
+      "subject": "jsonata",
+      "case": "group/sum",
+      "compile_retained": 2664,
+      "input_retained": null,
+      "peak": 35925895
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "group/nested",
+      "compile_retained": 1136,
+      "input_retained": 2111721,
+      "peak": 3744977
+    },
+    {
+      "subject": "jsonata",
+      "case": "group/nested",
+      "compile_retained": 4760,
+      "input_retained": null,
+      "peak": 40020903
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "sort/multi",
+      "compile_retained": 1447,
+      "input_retained": 2111721,
+      "peak": 3745288
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "sort/desc",
+      "compile_retained": 567,
+      "input_retained": 2111721,
+      "peak": 3744408
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "transform/update",
+      "compile_retained": 1812,
+      "input_retained": 2111721,
+      "peak": 4859958
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/sum",
+      "compile_retained": 429,
+      "input_retained": 2111721,
+      "peak": 3744270
+    },
+    {
+      "subject": "jsonata",
+      "case": "large/sum",
+      "compile_retained": 1536,
+      "input_retained": null,
+      "peak": 32274138
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/filter",
+      "compile_retained": 1082,
+      "input_retained": 2111721,
+      "peak": 3744923
+    },
+    {
+      "subject": "jsonata",
+      "case": "large/filter",
+      "compile_retained": 2663,
+      "input_retained": null,
+      "peak": 33976478
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/projection",
+      "compile_retained": 1286,
+      "input_retained": 2111721,
+      "peak": 3745127
+    },
+    {
+      "subject": "jsonata",
+      "case": "large/projection",
+      "compile_retained": 2822,
+      "input_retained": null,
+      "peak": 34591184
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/index",
+      "compile_retained": 1088,
+      "input_retained": 2111721,
+      "peak": 3744929
+    },
+    {
+      "subject": "jsonata",
+      "case": "large/index",
+      "compile_retained": 2656,
+      "input_retained": null,
+      "peak": 32275258
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/numbers",
+      "compile_retained": 1270,
+      "input_retained": 400253,
+      "peak": 881643
+    },
+    {
+      "subject": "jsonata",
+      "case": "large/numbers",
+      "compile_retained": 4585,
+      "input_retained": null,
+      "peak": 416891661
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/range",
+      "compile_retained": 680,
+      "input_retained": 400253,
+      "peak": 1602557
+    }
+  ],
+  "ran": [
+    {
+      "subject": "jsonata-core",
+      "case": "family/analytical"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "family/analytical-reduced"
+    },
+    {
+      "subject": "jsonata",
+      "case": "family/analytical-reduced"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/field"
+    },
+    {
+      "subject": "jsonata",
+      "case": "orders/field"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/path"
+    },
+    {
+      "subject": "jsonata",
+      "case": "orders/path"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/predicate"
+    },
+    {
+      "subject": "jsonata",
+      "case": "orders/predicate"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/aggregate"
+    },
+    {
+      "subject": "jsonata",
+      "case": "orders/aggregate"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/map-filter"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/sort"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/map-sum"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/filter-count"
+    },
+    {
+      "subject": "jsonata",
+      "case": "hof/filter-count"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/reduce"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/tail-recursion"
+    },
+    {
+      "subject": "jsonata",
+      "case": "hof/tail-recursion"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/sort-fn"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "string/build"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "string/split"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "string/contains"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "string/length"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "regex/test"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "regex/replace"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "regex/match"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "group/sum"
+    },
+    {
+      "subject": "jsonata",
+      "case": "group/sum"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "group/nested"
+    },
+    {
+      "subject": "jsonata",
+      "case": "group/nested"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "sort/multi"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "sort/desc"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "transform/update"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/sum"
+    },
+    {
+      "subject": "jsonata",
+      "case": "large/sum"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/filter"
+    },
+    {
+      "subject": "jsonata",
+      "case": "large/filter"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/projection"
+    },
+    {
+      "subject": "jsonata",
+      "case": "large/projection"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/index"
+    },
+    {
+      "subject": "jsonata",
+      "case": "large/index"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/numbers"
+    },
+    {
+      "subject": "jsonata",
+      "case": "large/numbers"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "large/range"
+    }
+  ]
+}

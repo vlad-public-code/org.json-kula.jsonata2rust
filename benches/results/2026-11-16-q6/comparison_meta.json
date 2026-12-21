@@ -1,0 +1,84 @@
+{
+  "date": "unix:1794810853",
+  "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "os": "windows",
+  "arch": "x86_64",
+  "crates": {
+    "jsonata": "0.0.0",
+    "jsonata-core": "2.2.14",
+    "criterion": "0.8.2"
+  },
+  "profile": "bench (release, lto=fat, codegen-units=1)",
+  "ours_enabled": true,
+  "fast_mode": false,
+  "skipped_subjects": [
+    "jsonata"
+  ],
+  "notes": {
+    "jsonata2rust": "compile once; Scratch reused across evaluations; write_json into a reused Vec",
+    "jsonata-core": "Expression::compile once; eval = evaluate(&JValue); e2e = from_json_str + evaluate + to_json_string"
+  },
+  "cases": [
+    {
+      "id": "group/sum",
+      "group": "micro",
+      "desc": "group-by with an aggregate",
+      "input_bytes": 333488
+    },
+    {
+      "id": "group/nested",
+      "group": "micro",
+      "desc": "group-by building an object per group",
+      "input_bytes": 333488
+    }
+  ],
+  "excluded": [],
+  "memory": [
+    {
+      "subject": "jsonata2rust",
+      "case": "group/sum",
+      "compile_retained": 4132,
+      "input_retained": 1048500,
+      "peak": 1287020
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "group/sum",
+      "compile_retained": 805,
+      "input_retained": 2111721,
+      "peak": 3744646
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "group/nested",
+      "compile_retained": 4808,
+      "input_retained": 1051207,
+      "peak": 1553705
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "group/nested",
+      "compile_retained": 1136,
+      "input_retained": 2111721,
+      "peak": 3744977
+    }
+  ],
+  "ran": [
+    {
+      "subject": "jsonata2rust",
+      "case": "group/sum"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "group/sum"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "group/nested"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "group/nested"
+    }
+  ]
+}

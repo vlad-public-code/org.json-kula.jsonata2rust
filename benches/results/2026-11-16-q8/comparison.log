@@ -1,0 +1,110 @@
+﻿cargo :     Finished `bench` profile [optimized + debuginfo] target(s) in 0.20s
+At <repo>\scripts\run_baselines.ps1:80 char:3
++   cargo bench --bench comparison @feat 2>&1 | Tee-Object (Join-Path $ ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (    Finished `b...get(s) in 0.20s:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+     Running benches\comparison\main.rs (target\release\deps\comparison-18f3b95a16f97d03.exe)
+Gnuplot not found, using plotters backend
+== jsonata2rust comparison benchmark ==
+rustc: rustc 1.97.1 (8bab26f4f 2026-07-14)
+crates: jsonata 0.0.0 (johanventer/jsonata-rust), jsonata-core 2.2.14, criterion 0.8.2, jsonata2rust (feature ours)
+os/arch: windows/x86_64
+cases: 1   subjects: jsonata2rust, jsonata-core
+Benchmarking transform.update/jsonata2rust.eval.doc
+Benchmarking transform.update/jsonata2rust.eval.doc: Warming up for 500.00 ms
+Benchmarking transform.update/jsonata2rust.eval.doc: Collecting 30 samples in estimated 2.0158 s (2790 iterations)
+Benchmarking transform.update/jsonata2rust.eval.doc: Analyzing
+transform.update/jsonata2rust.eval.doc
+                        time:   [731.73 µs 790.22 µs 860.40 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  2 (6.67%) high severe
+Benchmarking transform.update/jsonata2rust.eval.serde
+Benchmarking transform.update/jsonata2rust.eval.serde: Warming up for 500.00 ms
+Benchmarking transform.update/jsonata2rust.eval.serde: Collecting 30 samples in estimated 2.3530 s (1860 iterations)
+Benchmarking transform.update/jsonata2rust.eval.serde: Analyzing
+transform.update/jsonata2rust.eval.serde
+                        time:   [1.2866 ms 1.3542 ms 1.4311 ms]
+Benchmarking transform.update/jsonata2rust.e2e.doc
+Benchmarking transform.update/jsonata2rust.e2e.doc: Warming up for 500.00 ms
+Benchmarking transform.update/jsonata2rust.e2e.doc: Collecting 30 samples in estimated 2.1754 s (1395 iterations)
+Benchmarking transform.update/jsonata2rust.e2e.doc: Analyzing
+transform.update/jsonata2rust.e2e.doc
+                        time:   [1.6709 ms 1.7411 ms 1.8273 ms]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking transform.update/jsonata2rust.e2e.serde
+Benchmarking transform.update/jsonata2rust.e2e.serde: Warming up for 500.00 ms
+Benchmarking transform.update/jsonata2rust.e2e.serde: Collecting 30 samples in estimated 3.8590 s (930 iterations)
+Benchmarking transform.update/jsonata2rust.e2e.serde: Analyzing
+transform.update/jsonata2rust.e2e.serde
+                        time:   [4.0568 ms 4.1973 ms 4.3384 ms]
+Benchmarking transform.update/jsonata2rust.ingest
+Benchmarking transform.update/jsonata2rust.ingest: Warming up for 500.00 ms
+Benchmarking transform.update/jsonata2rust.ingest: Collecting 30 samples in estimated 2.3435 s (2790 iterations)
+Benchmarking transform.update/jsonata2rust.ingest: Analyzing
+transform.update/jsonata2rust.ingest
+                        time:   [817.33 µs 852.35 µs 884.77 µs]
+Benchmarking transform.update/jsonata2rust.serialise
+Benchmarking transform.update/jsonata2rust.serialise: Warming up for 500.00 ms
+Benchmarking transform.update/jsonata2rust.serialise: Collecting 30 samples in estimated 2.0000 s (16M iterations)
+Benchmarking transform.update/jsonata2rust.serialise: Analyzing
+transform.update/jsonata2rust.serialise
+                        time:   [123.92 ns 130.65 ns 137.56 ns]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking transform.update/jsonata2rust.compile
+Benchmarking transform.update/jsonata2rust.compile: Warming up for 500.00 ms
+Benchmarking transform.update/jsonata2rust.compile: Collecting 30 samples in estimated 2.0173 s (23k iterations)
+Benchmarking transform.update/jsonata2rust.compile: Analyzing
+transform.update/jsonata2rust.compile
+                        time:   [82.435 µs 85.362 µs 88.369 µs]
+Benchmarking transform.update/jsonata-core.eval
+Benchmarking transform.update/jsonata-core.eval: Warming up for 500.00 ms
+
+Warning: Unable to complete 30 samples in 2.0s. You may wish to increase target time to 2.1s, or reduce sample count 
+to 20.
+Benchmarking transform.update/jsonata-core.eval: Collecting 30 samples in estimated 2.1479 s (30 iterations)
+Benchmarking transform.update/jsonata-core.eval: Analyzing
+transform.update/jsonata-core.eval
+                        time:   [63.831 ms 66.133 ms 68.572 ms]
+Benchmarking transform.update/jsonata-core.e2e
+Benchmarking transform.update/jsonata-core.e2e: Warming up for 500.00 ms
+
+Warning: Unable to complete 30 samples in 2.0s. You may wish to increase target time to 2.3s, or reduce sample count 
+to 20.
+Benchmarking transform.update/jsonata-core.e2e: Collecting 30 samples in estimated 2.2580 s (30 iterations)
+Benchmarking transform.update/jsonata-core.e2e: Analyzing
+transform.update/jsonata-core.e2e
+                        time:   [67.900 ms 71.260 ms 74.998 ms]
+Found 3 outliers among 30 measurements (10.00%)
+  3 (10.00%) high mild
+Benchmarking transform.update/jsonata-core.ingest
+Benchmarking transform.update/jsonata-core.ingest: Warming up for 500.00 ms
+Benchmarking transform.update/jsonata-core.ingest: Collecting 30 samples in estimated 2.4818 s (930 iterations)
+Benchmarking transform.update/jsonata-core.ingest: Analyzing
+transform.update/jsonata-core.ingest
+                        time:   [2.4936 ms 2.5914 ms 2.6863 ms]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high severe
+Benchmarking transform.update/jsonata-core.serialise
+Benchmarking transform.update/jsonata-core.serialise: Warming up for 500.00 ms
+Benchmarking transform.update/jsonata-core.serialise: Collecting 30 samples in estimated 2.0000 s (29M iterations)
+Benchmarking transform.update/jsonata-core.serialise: Analyzing
+transform.update/jsonata-core.serialise
+                        time:   [68.109 ns 71.393 ns 74.999 ns]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking transform.update/jsonata-core.compile
+Benchmarking transform.update/jsonata-core.compile: Warming up for 500.00 ms
+Benchmarking transform.update/jsonata-core.compile: Collecting 30 samples in estimated 2.0016 s (337k iterations)
+Benchmarking transform.update/jsonata-core.compile: Analyzing
+transform.update/jsonata-core.compile
+                        time:   [5.8519 µs 6.0727 µs 6.2820 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+
+metadata: <repo>\benches\results\2026-11-16-q8\comparison_meta.json
+excluded: 0

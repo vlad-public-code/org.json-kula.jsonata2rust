@@ -1,0 +1,219 @@
+[
+ {
+  "id": "family/analytical",
+  "group": "fixture",
+  "input": "analytical",
+  "expr_file": "analytical.jsonata",
+  "desc": "The shared analytical fixture of the Java and JS ports (~200 sub-expressions, small company dataset)."
+ },
+ {
+  "id": "family/analytical-reduced",
+  "group": "reduced",
+  "input": "analytical",
+  "expr_file": "analytical_reduced.jsonata",
+  "desc": "The fixture with $average/$round/$join/$distinct rewritten so that all three Rust crates can run it."
+ },
+ {
+  "id": "orders/field",
+  "group": "micro",
+  "input": "orders",
+  "expr": "Account.Order[0].OrderID",
+  "desc": "single field path (fixed per-evaluation overhead)"
+ },
+ {
+  "id": "orders/path",
+  "group": "micro",
+  "input": "orders",
+  "expr": "Account.Order.Product.ProductID",
+  "desc": "path navigation over 200 x 3 nested arrays"
+ },
+ {
+  "id": "orders/predicate",
+  "group": "micro",
+  "input": "orders",
+  "expr": "Account.Order.Product[Price > 50].ProductID",
+  "desc": "predicate filter"
+ },
+ {
+  "id": "orders/aggregate",
+  "group": "micro",
+  "input": "orders",
+  "expr": "$sum(Account.Order.Product.(Price * Quantity))",
+  "desc": "aggregation over a path with arithmetic"
+ },
+ {
+  "id": "orders/map-filter",
+  "group": "micro",
+  "input": "orders",
+  "expr": "$map(Account.Order, function($o){ $count($o.Product[Price>10]) })",
+  "desc": "map with a lambda and nested filter"
+ },
+ {
+  "id": "orders/sort",
+  "group": "micro",
+  "input": "orders",
+  "expr": "Account.Order.Product^(Price)[0].ProductID",
+  "desc": "order-by on 600 items"
+ },
+ {
+  "id": "hof/map-sum",
+  "group": "micro",
+  "input": "items",
+  "expr": "$sum($map(items, function($i){ $i.price * $i.qty }))",
+  "desc": "$map over 2,000 objects"
+ },
+ {
+  "id": "hof/filter-count",
+  "group": "micro",
+  "input": "items",
+  "expr": "$count($filter(items, function($i){ $i.price > 50 and $i.qty < 5 }))",
+  "desc": "$filter over 2,000 objects"
+ },
+ {
+  "id": "hof/reduce",
+  "group": "micro",
+  "input": "numbers",
+  "expr": "$reduce(n, function($a, $b){ $a + $b })",
+  "desc": "$reduce over 10,000 numbers"
+ },
+ {
+  "id": "hof/tail-recursion",
+  "group": "micro",
+  "input": "orders",
+  "expr": "($f := function($x, $acc){ $x <= 0 ? $acc : $f($x - 1, $acc + $x) }; $f(1000, 0))",
+  "desc": "tail-recursive lambda, 1,000 iterations"
+ },
+ {
+  "id": "hof/sort-fn",
+  "group": "micro",
+  "input": "numbers",
+  "expr": "$sort(n, function($a, $b){ $a < $b })[0]",
+  "desc": "$sort with comparator lambda, 10,000 numbers"
+ },
+ {
+  "id": "string/build",
+  "group": "micro",
+  "input": "items",
+  "expr": "$join($map(items[id < 500], function($i){ $uppercase($i.name) & \"-\" & $string($i.id) }), \",\")",
+  "desc": "string building: uppercase, concatenation, $string, $join"
+ },
+ {
+  "id": "string/split",
+  "group": "micro",
+  "input": "items",
+  "expr": "$sum($map(items, function($i){ $count($split($i.text, \" \")) }))",
+  "desc": "$split on 2,000 sentences"
+ },
+ {
+  "id": "string/contains",
+  "group": "micro",
+  "input": "items",
+  "expr": "$count(items[$contains(text, \"alpha beta\")])",
+  "desc": "$contains with a string pattern"
+ },
+ {
+  "id": "string/length",
+  "group": "micro",
+  "input": "items",
+  "expr": "$length($join(items.name, \",\"))",
+  "desc": "$join and $length over 2,000 strings"
+ },
+ {
+  "id": "regex/test",
+  "group": "micro",
+  "input": "items",
+  "expr": "$count(items[$contains(name, /^item-[0-9]*7$/)])",
+  "desc": "regex test in a predicate"
+ },
+ {
+  "id": "regex/replace",
+  "group": "micro",
+  "input": "items",
+  "expr": "$length($join($map(items, function($i){ $replace($i.text, /[aeiou]/, \"_\") }), \"\"))",
+  "desc": "regex $replace on 2,000 sentences"
+ },
+ {
+  "id": "regex/match",
+  "group": "micro",
+  "input": "items",
+  "expr": "$sum($map(items, function($i){ $count($match($i.text, /a[a-z]+a/)) }))",
+  "desc": "regex $match on 2,000 sentences"
+ },
+ {
+  "id": "group/sum",
+  "group": "micro",
+  "input": "items",
+  "expr": "items{category: $sum(price)}",
+  "desc": "group-by with an aggregate"
+ },
+ {
+  "id": "group/nested",
+  "group": "micro",
+  "input": "items",
+  "expr": "items{category: {\"n\": $count($), \"total\": $sum(price)}}",
+  "desc": "group-by building an object per group"
+ },
+ {
+  "id": "sort/multi",
+  "group": "micro",
+  "input": "items",
+  "expr": "(items^(price, >qty))[[0..9]].id",
+  "desc": "multi-key sort of 2,000 objects, first ten ids"
+ },
+ {
+  "id": "sort/desc",
+  "group": "micro",
+  "input": "items",
+  "expr": "$count(items^(>price))",
+  "desc": "descending sort of 2,000 objects"
+ },
+ {
+  "id": "transform/update",
+  "group": "micro",
+  "input": "items",
+  "expr": "($ ~> |items|{\"total\": price * qty}|).items[-1].total",
+  "desc": "transform operator copying 2,000 objects"
+ },
+ {
+  "id": "large/sum",
+  "group": "micro",
+  "input": "items",
+  "expr": "$sum(items.price)",
+  "desc": "path + aggregate over 2,000 objects"
+ },
+ {
+  "id": "large/filter",
+  "group": "micro",
+  "input": "items",
+  "expr": "$count(items[price > 50 and qty < 5])",
+  "desc": "compound predicate over 2,000 objects"
+ },
+ {
+  "id": "large/projection",
+  "group": "micro",
+  "input": "items",
+  "expr": "items.{\"id\": id, \"total\": price * qty}",
+  "desc": "object construction per element (2,000 objects out)"
+ },
+ {
+  "id": "large/index",
+  "group": "micro",
+  "input": "items",
+  "expr": "[items[1000].name, items[-1].id]",
+  "desc": "positional access"
+ },
+ {
+  "id": "large/numbers",
+  "group": "micro",
+  "input": "numbers",
+  "expr": "[$sum(n), $max(n), $count(n[$ % 3 = 0])]",
+  "desc": "aggregates and a numeric predicate over 10,000 numbers"
+ },
+ {
+  "id": "large/range",
+  "group": "micro",
+  "input": "numbers",
+  "expr": "$sum($map([1..10000], function($x){ $x * 2 }))",
+  "desc": "range + $map"
+ }
+]

@@ -1,0 +1,205 @@
+{
+  "date": "unix:1794810142",
+  "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "os": "windows",
+  "arch": "x86_64",
+  "crates": {
+    "jsonata": "0.0.0",
+    "jsonata-core": "2.2.14",
+    "criterion": "0.8.2"
+  },
+  "profile": "bench (release, lto=fat, codegen-units=1)",
+  "ours_enabled": true,
+  "fast_mode": false,
+  "skipped_subjects": [],
+  "notes": {
+    "jsonata2rust": "compile once; Scratch reused across evaluations; write_json into a reused Vec",
+    "jsonata-core": "Expression::compile once; eval = evaluate(&JValue); e2e = from_json_str + evaluate + to_json_string",
+    "jsonata": "eval = evaluate minus input parse (replica of evaluate_timeboxed); e2e = evaluate(Some(text)) + serialize; arena recreated every 32 evaluations outside the timed region"
+  },
+  "cases": [
+    {
+      "id": "hof/map-sum",
+      "group": "micro",
+      "desc": "$map over 2,000 objects",
+      "input_bytes": 333488
+    },
+    {
+      "id": "hof/filter-count",
+      "group": "micro",
+      "desc": "$filter over 2,000 objects",
+      "input_bytes": 333488
+    },
+    {
+      "id": "hof/reduce",
+      "group": "micro",
+      "desc": "$reduce over 10,000 numbers",
+      "input_bytes": 48901
+    },
+    {
+      "id": "hof/tail-recursion",
+      "group": "micro",
+      "desc": "tail-recursive lambda, 1,000 iterations",
+      "input_bytes": 32987
+    },
+    {
+      "id": "hof/sort-fn",
+      "group": "micro",
+      "desc": "$sort with comparator lambda, 10,000 numbers",
+      "input_bytes": 48901
+    }
+  ],
+  "excluded": [
+    {
+      "subject": "jsonata",
+      "case": "hof/map-sum",
+      "reason": "error: T1006 @ 5: Attempted to invoke a non-function"
+    },
+    {
+      "subject": "jsonata",
+      "case": "hof/reduce",
+      "reason": "error: T1006 @ 0: Attempted to invoke a non-function"
+    },
+    {
+      "subject": "jsonata",
+      "case": "hof/sort-fn",
+      "reason": "error: T1006 @ 0: Attempted to invoke a non-function"
+    }
+  ],
+  "memory": [
+    {
+      "subject": "jsonata2rust",
+      "case": "hof/map-sum",
+      "compile_retained": 5889,
+      "input_retained": 1049880,
+      "peak": 1154801
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/map-sum",
+      "compile_retained": 1382,
+      "input_retained": 2111721,
+      "peak": 3745223
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "hof/filter-count",
+      "compile_retained": 6581,
+      "input_retained": 1049880,
+      "peak": 1121637
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/filter-count",
+      "compile_retained": 1643,
+      "input_retained": 2111721,
+      "peak": 3745484
+    },
+    {
+      "subject": "jsonata",
+      "case": "hof/filter-count",
+      "compile_retained": 4926,
+      "input_retained": null,
+      "peak": 34261053
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "hof/reduce",
+      "compile_retained": 3621,
+      "input_retained": 164032,
+      "peak": 429925
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/reduce",
+      "compile_retained": 603,
+      "input_retained": 400253,
+      "peak": 880976
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "hof/tail-recursion",
+      "compile_retained": 5433,
+      "input_retained": 131892,
+      "peak": 399077
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/tail-recursion",
+      "compile_retained": 1264,
+      "input_retained": 331676,
+      "peak": 582756
+    },
+    {
+      "subject": "jsonata",
+      "case": "hof/tail-recursion",
+      "compile_retained": 5071,
+      "input_retained": null,
+      "peak": 6075472
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "hof/sort-fn",
+      "compile_retained": 4253,
+      "input_retained": 164032,
+      "peak": 652605
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/sort-fn",
+      "compile_retained": 865,
+      "input_retained": 400253,
+      "peak": 1202644
+    }
+  ],
+  "ran": [
+    {
+      "subject": "jsonata2rust",
+      "case": "hof/map-sum"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/map-sum"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "hof/filter-count"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/filter-count"
+    },
+    {
+      "subject": "jsonata",
+      "case": "hof/filter-count"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "hof/reduce"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/reduce"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "hof/tail-recursion"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/tail-recursion"
+    },
+    {
+      "subject": "jsonata",
+      "case": "hof/tail-recursion"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "hof/sort-fn"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/sort-fn"
+    }
+  ]
+}

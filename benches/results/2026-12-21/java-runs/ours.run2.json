@@ -1,0 +1,219 @@
+[
+  {
+    "id": "family/analytical",
+    "ours_s": 0.000015096686746987952,
+    "jit_s": 0.000012952448453608249,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "family/analytical-reduced",
+    "ours_s": 0.00001312958115183246,
+    "jit_s": 0.000011173325892857144,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "orders/field",
+    "ours_s": 1.078165430395032e-7,
+    "jit_s": 1.086810989393149e-7,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "orders/path",
+    "ours_s": 6.942313019390581e-6,
+    "jit_s": 6.8915977961432505e-6,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "orders/predicate",
+    "ours_s": 0.000017713028169014086,
+    "jit_s": 0.000017860714285714288,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "orders/aggregate",
+    "ours_s": 0.000021949999999999998,
+    "jit_s": 4.561475409836066e-6,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "orders/map-filter",
+    "ours_s": 0.000027333152173913042,
+    "jit_s": 0.000027000806451612906,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "orders/sort",
+    "ours_s": 0.0000196595703125,
+    "jit_s": 0.000020365040650406505,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "hof/map-sum",
+    "ours_s": 0.00006710394736842105,
+    "jit_s": 0.00001540260736196319,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "hof/filter-count",
+    "ours_s": 0.00007425735294117648,
+    "jit_s": 0.000010132186234817814,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "hof/reduce",
+    "ours_s": 0.00022404375,
+    "jit_s": 0.00002898994252873563,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "hof/tail-recursion",
+    "ours_s": 0.00005895406976744186,
+    "jit_s": 0.00005539945652173913,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "hof/sort-fn",
+    "ours_s": 0.000790325,
+    "jit_s": 0.00078995,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "string/build",
+    "ours_s": 0.00010451145833333333,
+    "jit_s": 0.00010375799999999999,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "string/split",
+    "ours_s": 0.000580185,
+    "jit_s": 0.000581195,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "string/contains",
+    "ours_s": 0.000128355,
+    "jit_s": 0.0001283375,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "string/length",
+    "ours_s": 0.00003132375,
+    "jit_s": 0.00003120216049382716,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "regex/test",
+    "ours_s": 0.00016699833333333334,
+    "jit_s": 0.0001668933333333333,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "regex/replace",
+    "ours_s": 0.004074875,
+    "jit_s": 0.00495145,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "regex/match",
+    "ours_s": 0.001667725,
+    "jit_s": 0.0016571125,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "group/sum",
+    "ours_s": 0.000034225337837837836,
+    "jit_s": 0.000034257191780821917,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "group/nested",
+    "ours_s": 0.00003666050724637681,
+    "jit_s": 0.000036189285714285715,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "sort/multi",
+    "ours_s": 0.00020763461538461536,
+    "jit_s": 0.0001987076923076923,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "sort/desc",
+    "ours_s": 0.00004934803921568627,
+    "jit_s": 0.000049700490196078426,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "transform/update",
+    "ours_s": 0.0007017625,
+    "jit_s": 0.00069775625,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "large/sum",
+    "ours_s": 0.000015102259036144577,
+    "jit_s": 4.160357737104825e-6,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "large/filter",
+    "ours_s": 0.0000437875,
+    "jit_s": 0.000010120967741935484,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "large/projection",
+    "ours_s": 0.000159590625,
+    "jit_s": 0.0001595359375,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "large/index",
+    "ours_s": 1.8616985628118253e-7,
+    "jit_s": 1.797117596319724e-7,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "large/numbers",
+    "ours_s": 0.00023629772727272726,
+    "jit_s": 0.00010167499999999999,
+    "core_s": null,
+    "ratio": null
+  },
+  {
+    "id": "large/range",
+    "ours_s": 0.00030113055555555554,
+    "jit_s": 0.00006482435897435897,
+    "core_s": null,
+    "ratio": null
+  }
+]

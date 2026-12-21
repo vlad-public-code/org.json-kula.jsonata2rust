@@ -1,0 +1,22 @@
+# cargo-deny configuration (CI job `deny`). Last run 2026-12-21 with cargo-deny 0.22.3
+# in a Linux container: clean after updating the yanked serde 1.0.229 and pin-project-lite 0.2.17.
+[graph]
+all-features = true
+
+[advisories]
+# RustSec advisories: vulnerable or yanked crates fail the check; unmaintained crates are reported
+# for the whole graph (the dev-only `jsonata` 0.0.0 comparison crate is expected to show here)
+yanked = "deny"
+
+[licenses]
+allow = ["MIT", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Unicode-3.0", "Zlib"]
+confidence-threshold = 0.8
+
+[bans]
+# regex is used directly and through fancy-regex; report other duplicates without failing
+multiple-versions = "warn"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

@@ -1,0 +1,21 @@
+# build output
+/target/
+/target*/
+benches/ports/java/out/
+
+# local tooling, logs and scratch files
+.claude/
+*.log
+!benches/results/**/*.log
+scratch/
+*.scratch
+*.tmp
+
+# editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Cargo.lock is committed: CI (--locked MSRV checks) and cargo-deny read it.

@@ -1,0 +1,250 @@
+{
+  "date": "unix:1794809711",
+  "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "os": "windows",
+  "arch": "x86_64",
+  "crates": {
+    "jsonata": "0.0.0",
+    "jsonata-core": "2.2.14",
+    "criterion": "0.8.2"
+  },
+  "profile": "bench (release, lto=fat, codegen-units=1)",
+  "ours_enabled": true,
+  "fast_mode": false,
+  "skipped_subjects": [],
+  "notes": {
+    "jsonata2rust": "compile once; Scratch reused across evaluations; write_json into a reused Vec",
+    "jsonata-core": "Expression::compile once; eval = evaluate(&JValue); e2e = from_json_str + evaluate + to_json_string",
+    "jsonata": "eval = evaluate minus input parse (replica of evaluate_timeboxed); e2e = evaluate(Some(text)) + serialize; arena recreated every 32 evaluations outside the timed region"
+  },
+  "cases": [
+    {
+      "id": "orders/field",
+      "group": "micro",
+      "desc": "single field path (fixed per-evaluation overhead)",
+      "input_bytes": 32987
+    },
+    {
+      "id": "orders/path",
+      "group": "micro",
+      "desc": "path navigation over 200 x 3 nested arrays",
+      "input_bytes": 32987
+    },
+    {
+      "id": "orders/predicate",
+      "group": "micro",
+      "desc": "predicate filter",
+      "input_bytes": 32987
+    },
+    {
+      "id": "orders/aggregate",
+      "group": "micro",
+      "desc": "aggregation over a path with arithmetic",
+      "input_bytes": 32987
+    },
+    {
+      "id": "orders/map-filter",
+      "group": "micro",
+      "desc": "map with a lambda and nested filter",
+      "input_bytes": 32987
+    },
+    {
+      "id": "orders/sort",
+      "group": "micro",
+      "desc": "order-by on 600 items",
+      "input_bytes": 32987
+    }
+  ],
+  "excluded": [
+    {
+      "subject": "jsonata",
+      "case": "orders/map-filter",
+      "reason": "error: T1006 @ 0: Attempted to invoke a non-function"
+    },
+    {
+      "subject": "jsonata",
+      "case": "orders/sort",
+      "reason": "panic: not implemented: Sorts not yet implemented"
+    }
+  ],
+  "memory": [
+    {
+      "subject": "jsonata2rust",
+      "case": "orders/field",
+      "compile_retained": 2608,
+      "input_retained": 131640,
+      "peak": 138620
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/field",
+      "compile_retained": 635,
+      "input_retained": 331676,
+      "peak": 582127
+    },
+    {
+      "subject": "jsonata",
+      "case": "orders/field",
+      "compile_retained": 1059,
+      "input_retained": null,
+      "peak": 3639852
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "orders/path",
+      "compile_retained": 2462,
+      "input_retained": 131508,
+      "peak": 205269
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/path",
+      "compile_retained": 732,
+      "input_retained": 331676,
+      "peak": 582224
+    },
+    {
+      "subject": "jsonata",
+      "case": "orders/path",
+      "compile_retained": 748,
+      "input_retained": null,
+      "peak": 3639541
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "orders/predicate",
+      "compile_retained": 3949,
+      "input_retained": 131420,
+      "peak": 204333
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/predicate",
+      "compile_retained": 1129,
+      "input_retained": 331676,
+      "peak": 582621
+    },
+    {
+      "subject": "jsonata",
+      "case": "orders/predicate",
+      "compile_retained": 1553,
+      "input_retained": null,
+      "peak": 3640346
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "orders/aggregate",
+      "compile_retained": 5215,
+      "input_retained": 131428,
+      "peak": 201819
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/aggregate",
+      "compile_retained": 1411,
+      "input_retained": 331676,
+      "peak": 582903
+    },
+    {
+      "subject": "jsonata",
+      "case": "orders/aggregate",
+      "compile_retained": 2838,
+      "input_retained": null,
+      "peak": 4645358
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "orders/map-filter",
+      "compile_retained": 6871,
+      "input_retained": 131516,
+      "peak": 201172
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/map-filter",
+      "compile_retained": 1482,
+      "input_retained": 331676,
+      "peak": 582974
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "orders/sort",
+      "compile_retained": 4600,
+      "input_retained": 131420,
+      "peak": 215332
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/sort",
+      "compile_retained": 1313,
+      "input_retained": 331676,
+      "peak": 582805
+    }
+  ],
+  "ran": [
+    {
+      "subject": "jsonata2rust",
+      "case": "orders/field"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/field"
+    },
+    {
+      "subject": "jsonata",
+      "case": "orders/field"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "orders/path"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/path"
+    },
+    {
+      "subject": "jsonata",
+      "case": "orders/path"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "orders/predicate"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/predicate"
+    },
+    {
+      "subject": "jsonata",
+      "case": "orders/predicate"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "orders/aggregate"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/aggregate"
+    },
+    {
+      "subject": "jsonata",
+      "case": "orders/aggregate"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "orders/map-filter"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/map-filter"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "orders/sort"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/sort"
+    }
+  ]
+}

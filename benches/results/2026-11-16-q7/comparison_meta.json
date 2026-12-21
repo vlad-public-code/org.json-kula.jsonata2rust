@@ -1,0 +1,140 @@
+{
+  "date": "unix:1794811157",
+  "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "os": "windows",
+  "arch": "x86_64",
+  "crates": {
+    "jsonata": "0.0.0",
+    "jsonata-core": "2.2.14",
+    "criterion": "0.8.2"
+  },
+  "profile": "bench (release, lto=fat, codegen-units=1)",
+  "ours_enabled": true,
+  "fast_mode": false,
+  "skipped_subjects": [
+    "jsonata"
+  ],
+  "notes": {
+    "jsonata2rust": "compile once; Scratch reused across evaluations; write_json into a reused Vec",
+    "jsonata-core": "Expression::compile once; eval = evaluate(&JValue); e2e = from_json_str + evaluate + to_json_string"
+  },
+  "cases": [
+    {
+      "id": "orders/sort",
+      "group": "micro",
+      "desc": "order-by on 600 items",
+      "input_bytes": 32987
+    },
+    {
+      "id": "hof/sort-fn",
+      "group": "micro",
+      "desc": "$sort with comparator lambda, 10,000 numbers",
+      "input_bytes": 48901
+    },
+    {
+      "id": "sort/multi",
+      "group": "micro",
+      "desc": "multi-key sort of 2,000 objects, first ten ids",
+      "input_bytes": 333488
+    },
+    {
+      "id": "sort/desc",
+      "group": "micro",
+      "desc": "descending sort of 2,000 objects",
+      "input_bytes": 333488
+    }
+  ],
+  "excluded": [],
+  "memory": [
+    {
+      "subject": "jsonata2rust",
+      "case": "orders/sort",
+      "compile_retained": 4600,
+      "input_retained": 131420,
+      "peak": 215332
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/sort",
+      "compile_retained": 1313,
+      "input_retained": 331676,
+      "peak": 582805
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "hof/sort-fn",
+      "compile_retained": 4253,
+      "input_retained": 164032,
+      "peak": 652605
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/sort-fn",
+      "compile_retained": 865,
+      "input_retained": 400253,
+      "peak": 1202644
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "sort/multi",
+      "compile_retained": 5364,
+      "input_retained": 1049756,
+      "peak": 2103307
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "sort/multi",
+      "compile_retained": 1447,
+      "input_retained": 2111721,
+      "peak": 3745288
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "sort/desc",
+      "compile_retained": 3810,
+      "input_retained": 1049904,
+      "peak": 1280146
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "sort/desc",
+      "compile_retained": 567,
+      "input_retained": 2111721,
+      "peak": 3744408
+    }
+  ],
+  "ran": [
+    {
+      "subject": "jsonata2rust",
+      "case": "orders/sort"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "orders/sort"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "hof/sort-fn"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "hof/sort-fn"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "sort/multi"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "sort/multi"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "sort/desc"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "sort/desc"
+    }
+  ]
+}

@@ -1,0 +1,486 @@
+{
+  "adapter": "jsonata-core",
+  "suite": "jsonata 2.2.2",
+  "total": 1686,
+  "passed": 1674,
+  "failed": 12,
+  "by_status": {
+    "fail": 12,
+    "panic": 0,
+    "timeout": 0,
+    "unsupported": 0,
+    "crash": 0
+  },
+  "groups": {
+    "array-constructor": {
+      "passed": 26,
+      "total": 26
+    },
+    "blocks": {
+      "passed": 7,
+      "total": 7
+    },
+    "boolean-expresssions": {
+      "passed": 31,
+      "total": 31
+    },
+    "closures": {
+      "passed": 2,
+      "total": 2
+    },
+    "coalescing-operator": {
+      "passed": 15,
+      "total": 15
+    },
+    "comments": {
+      "passed": 3,
+      "total": 4
+    },
+    "comparison-operators": {
+      "passed": 48,
+      "total": 48
+    },
+    "conditionals": {
+      "passed": 9,
+      "total": 9
+    },
+    "context": {
+      "passed": 4,
+      "total": 4
+    },
+    "default-operator": {
+      "passed": 19,
+      "total": 19
+    },
+    "descendent-operator": {
+      "passed": 17,
+      "total": 17
+    },
+    "encoding": {
+      "passed": 4,
+      "total": 4
+    },
+    "errors": {
+      "passed": 24,
+      "total": 27
+    },
+    "fields": {
+      "passed": 8,
+      "total": 8
+    },
+    "flattening": {
+      "passed": 61,
+      "total": 61
+    },
+    "function-abs": {
+      "passed": 4,
+      "total": 4
+    },
+    "function-append": {
+      "passed": 6,
+      "total": 6
+    },
+    "function-applications": {
+      "passed": 22,
+      "total": 22
+    },
+    "function-assert": {
+      "passed": 8,
+      "total": 8
+    },
+    "function-average": {
+      "passed": 13,
+      "total": 13
+    },
+    "function-boolean": {
+      "passed": 24,
+      "total": 24
+    },
+    "function-ceil": {
+      "passed": 4,
+      "total": 4
+    },
+    "function-contains": {
+      "passed": 8,
+      "total": 8
+    },
+    "function-count": {
+      "passed": 14,
+      "total": 14
+    },
+    "function-decodeUrl": {
+      "passed": 3,
+      "total": 3
+    },
+    "function-decodeUrlComponent": {
+      "passed": 3,
+      "total": 3
+    },
+    "function-distinct": {
+      "passed": 8,
+      "total": 8
+    },
+    "function-each": {
+      "passed": 4,
+      "total": 4
+    },
+    "function-encodeUrl": {
+      "passed": 3,
+      "total": 3
+    },
+    "function-encodeUrlComponent": {
+      "passed": 3,
+      "total": 3
+    },
+    "function-error": {
+      "passed": 11,
+      "total": 11
+    },
+    "function-eval": {
+      "passed": 12,
+      "total": 12
+    },
+    "function-exists": {
+      "passed": 25,
+      "total": 25
+    },
+    "function-floor": {
+      "passed": 4,
+      "total": 4
+    },
+    "function-formatBase": {
+      "passed": 9,
+      "total": 9
+    },
+    "function-formatInteger": {
+      "passed": 65,
+      "total": 65
+    },
+    "function-formatNumber": {
+      "passed": 45,
+      "total": 45
+    },
+    "function-fromMillis": {
+      "passed": 93,
+      "total": 93
+    },
+    "function-join": {
+      "passed": 12,
+      "total": 12
+    },
+    "function-keys": {
+      "passed": 7,
+      "total": 7
+    },
+    "function-length": {
+      "passed": 17,
+      "total": 17
+    },
+    "function-lookup": {
+      "passed": 4,
+      "total": 4
+    },
+    "function-lowercase": {
+      "passed": 2,
+      "total": 2
+    },
+    "function-max": {
+      "passed": 27,
+      "total": 27
+    },
+    "function-merge": {
+      "passed": 5,
+      "total": 5
+    },
+    "function-number": {
+      "passed": 34,
+      "total": 34
+    },
+    "function-pad": {
+      "passed": 13,
+      "total": 13
+    },
+    "function-parseInteger": {
+      "passed": 61,
+      "total": 61
+    },
+    "function-power": {
+      "passed": 7,
+      "total": 7
+    },
+    "function-replace": {
+      "passed": 12,
+      "total": 12
+    },
+    "function-reverse": {
+      "passed": 4,
+      "total": 4
+    },
+    "function-round": {
+      "passed": 18,
+      "total": 18
+    },
+    "function-shuffle": {
+      "passed": 4,
+      "total": 4
+    },
+    "function-sift": {
+      "passed": 5,
+      "total": 5
+    },
+    "function-signatures": {
+      "passed": 40,
+      "total": 41
+    },
+    "function-sort": {
+      "passed": 11,
+      "total": 11
+    },
+    "function-split": {
+      "passed": 19,
+      "total": 19
+    },
+    "function-spread": {
+      "passed": 4,
+      "total": 4
+    },
+    "function-sqrt": {
+      "passed": 4,
+      "total": 4
+    },
+    "function-string": {
+      "passed": 31,
+      "total": 31
+    },
+    "function-substring": {
+      "passed": 19,
+      "total": 19
+    },
+    "function-substringAfter": {
+      "passed": 5,
+      "total": 5
+    },
+    "function-substringBefore": {
+      "passed": 5,
+      "total": 5
+    },
+    "function-sum": {
+      "passed": 7,
+      "total": 7
+    },
+    "function-tomillis": {
+      "passed": 60,
+      "total": 60
+    },
+    "function-trim": {
+      "passed": 3,
+      "total": 3
+    },
+    "function-typeOf": {
+      "passed": 13,
+      "total": 13
+    },
+    "function-uppercase": {
+      "passed": 2,
+      "total": 2
+    },
+    "function-zip": {
+      "passed": 6,
+      "total": 6
+    },
+    "higher-order-functions": {
+      "passed": 3,
+      "total": 3
+    },
+    "hof-filter": {
+      "passed": 4,
+      "total": 4
+    },
+    "hof-map": {
+      "passed": 12,
+      "total": 12
+    },
+    "hof-reduce": {
+      "passed": 11,
+      "total": 11
+    },
+    "hof-single": {
+      "passed": 11,
+      "total": 11
+    },
+    "hof-zip-map": {
+      "passed": 4,
+      "total": 4
+    },
+    "inclusion-operator": {
+      "passed": 9,
+      "total": 9
+    },
+    "joins": {
+      "passed": 45,
+      "total": 45
+    },
+    "lambdas": {
+      "passed": 14,
+      "total": 14
+    },
+    "literals": {
+      "passed": 23,
+      "total": 24
+    },
+    "matchers": {
+      "passed": 2,
+      "total": 2
+    },
+    "missing-paths": {
+      "passed": 6,
+      "total": 6
+    },
+    "multiple-array-selectors": {
+      "passed": 3,
+      "total": 3
+    },
+    "null": {
+      "passed": 7,
+      "total": 7
+    },
+    "numeric-operators": {
+      "passed": 19,
+      "total": 19
+    },
+    "object-constructor": {
+      "passed": 27,
+      "total": 27
+    },
+    "parent-operator": {
+      "passed": 43,
+      "total": 44
+    },
+    "parentheses": {
+      "passed": 8,
+      "total": 8
+    },
+    "partial-application": {
+      "passed": 5,
+      "total": 5
+    },
+    "performance": {
+      "passed": 2,
+      "total": 2
+    },
+    "predicates": {
+      "passed": 4,
+      "total": 4
+    },
+    "quoted-selectors": {
+      "passed": 8,
+      "total": 8
+    },
+    "range-operator": {
+      "passed": 25,
+      "total": 25
+    },
+    "regex": {
+      "passed": 39,
+      "total": 39
+    },
+    "simple-array-selectors": {
+      "passed": 23,
+      "total": 23
+    },
+    "sorting": {
+      "passed": 21,
+      "total": 21
+    },
+    "string-concat": {
+      "passed": 12,
+      "total": 12
+    },
+    "tail-recursion": {
+      "passed": 7,
+      "total": 10
+    },
+    "token-conversion": {
+      "passed": 2,
+      "total": 4
+    },
+    "transform": {
+      "passed": 104,
+      "total": 104
+    },
+    "transforms": {
+      "passed": 15,
+      "total": 15
+    },
+    "variables": {
+      "passed": 13,
+      "total": 13
+    },
+    "wildcards": {
+      "passed": 13,
+      "total": 13
+    }
+  },
+  "failing_cases": [
+    {
+      "id": "comments/case002.json",
+      "status": "fail",
+      "detail": "error code: expected S0106, got None"
+    },
+    {
+      "id": "errors/case022.json",
+      "status": "fail",
+      "detail": "error code: expected S0209, got None"
+    },
+    {
+      "id": "errors/case023.json",
+      "status": "fail",
+      "detail": "error code: expected S0210, got None"
+    },
+    {
+      "id": "errors/case024.json",
+      "status": "fail",
+      "detail": "error code: expected S0201, got None"
+    },
+    {
+      "id": "function-signatures/case028.json",
+      "status": "fail",
+      "detail": "error code: expected T0410, got None"
+    },
+    {
+      "id": "literals/case008.json",
+      "status": "fail",
+      "detail": "error code: expected S0102, got None"
+    },
+    {
+      "id": "parent-operator/parent.json#2",
+      "status": "fail",
+      "detail": "expected [\"Bowler Hat\",\"order103\",\"Trilby hat\",\"order103\",\"Bowler Hat\",\"order104\",\"Cloak\",\"order104\"], got [[\"Bowler Hat\",\"order103\"],[\"Trilby hat\",\"order103\"],[\"Bowler Hat\",\"order104\"],[\"Cloak\",\"order104\"]]"
+    },
+    {
+      "id": "tail-recursion/case002.json",
+      "status": "fail",
+      "detail": "error code: expected U1001, got Some(\"D1011\")"
+    },
+    {
+      "id": "tail-recursion/case005.json",
+      "status": "fail",
+      "detail": "error code: expected U1001, got Some(\"D1011\")"
+    },
+    {
+      "id": "tail-recursion/case006.json",
+      "status": "fail",
+      "detail": "error code: expected U1001, got Some(\"D1012\")"
+    },
+    {
+      "id": "token-conversion/case002.json",
+      "status": "fail",
+      "detail": "error code: expected S0201, got None"
+    },
+    {
+      "id": "token-conversion/case003.json",
+      "status": "fail",
+      "detail": "error code: expected S0213, got None"
+    }
+  ]
+}

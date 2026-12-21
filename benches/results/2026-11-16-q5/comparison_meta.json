@@ -1,0 +1,127 @@
+{
+  "date": "unix:1794810694",
+  "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "os": "windows",
+  "arch": "x86_64",
+  "crates": {
+    "jsonata": "0.0.0",
+    "jsonata-core": "2.2.14",
+    "criterion": "0.8.2"
+  },
+  "profile": "bench (release, lto=fat, codegen-units=1)",
+  "ours_enabled": true,
+  "fast_mode": false,
+  "skipped_subjects": [],
+  "notes": {
+    "jsonata2rust": "compile once; Scratch reused across evaluations; write_json into a reused Vec",
+    "jsonata-core": "Expression::compile once; eval = evaluate(&JValue); e2e = from_json_str + evaluate + to_json_string",
+    "jsonata": "eval = evaluate minus input parse (replica of evaluate_timeboxed); e2e = evaluate(Some(text)) + serialize; arena recreated every 32 evaluations outside the timed region"
+  },
+  "cases": [
+    {
+      "id": "regex/test",
+      "group": "micro",
+      "desc": "regex test in a predicate",
+      "input_bytes": 333488
+    },
+    {
+      "id": "regex/replace",
+      "group": "micro",
+      "desc": "regex $replace on 2,000 sentences",
+      "input_bytes": 333488
+    },
+    {
+      "id": "regex/match",
+      "group": "micro",
+      "desc": "regex $match on 2,000 sentences",
+      "input_bytes": 333488
+    }
+  ],
+  "excluded": [
+    {
+      "subject": "jsonata",
+      "case": "regex/test",
+      "reason": "error: S0211 @ 29: The symbol `/` cannot be used as a unary operator"
+    },
+    {
+      "subject": "jsonata",
+      "case": "regex/replace",
+      "reason": "error: S0211 @ 58: The symbol `/` cannot be used as a unary operator"
+    },
+    {
+      "subject": "jsonata",
+      "case": "regex/match",
+      "reason": "error: S0211 @ 54: The symbol `/` cannot be used as a unary operator"
+    }
+  ],
+  "memory": [
+    {
+      "subject": "jsonata2rust",
+      "case": "regex/test",
+      "compile_retained": 23630,
+      "input_retained": 1049904,
+      "peak": 1106705
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "regex/test",
+      "compile_retained": 668,
+      "input_retained": 2111721,
+      "peak": 3744509
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "regex/replace",
+      "compile_retained": 13949,
+      "input_retained": 1049904,
+      "peak": 2080357
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "regex/replace",
+      "compile_retained": 1239,
+      "input_retained": 2111721,
+      "peak": 3745080
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "regex/match",
+      "compile_retained": 15633,
+      "input_retained": 1049264,
+      "peak": 3131201
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "regex/match",
+      "compile_retained": 1107,
+      "input_retained": 2111721,
+      "peak": 3744948
+    }
+  ],
+  "ran": [
+    {
+      "subject": "jsonata2rust",
+      "case": "regex/test"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "regex/test"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "regex/replace"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "regex/replace"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "regex/match"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "regex/match"
+    }
+  ]
+}

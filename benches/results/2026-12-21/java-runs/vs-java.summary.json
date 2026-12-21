@@ -1,0 +1,975 @@
+{
+  "runs": 3,
+  "G": {
+    "r": 1.3693744223986877,
+    "rj": 2.0407285628589595,
+    "rMin": 1.0819403343144212,
+    "rjMin": 1.6123760656176305,
+    "oldR": 1.2908320844233327,
+    "oldRj": 1.929462583660512,
+    "oldRMin": 1.0564154312554437,
+    "oldRjMin": 1.5790698666430814,
+    "perRun": [
+      {
+        "r": 1.4397185686123621,
+        "rj": 2.1389641627168037
+      },
+      {
+        "r": 1.3200456913681728,
+        "rj": 1.973716442806065
+      },
+      {
+        "r": 1.36619475474989,
+        "rj": 2.0410144896673943
+      }
+    ],
+    "javaGmRuns": [
+      81638.93101154472,
+      77041.7365265861,
+      77729.94202426577
+    ]
+  },
+  "W": {
+    "r": 20,
+    "rj": 22,
+    "rMin": 16,
+    "rjMin": 20,
+    "oldR": 19,
+    "oldRj": 23
+  },
+  "allMatch": true,
+  "n": 31,
+  "javaLoses": [
+    "orders/path",
+    "orders/predicate",
+    "orders/aggregate",
+    "orders/sort",
+    "hof/map-sum",
+    "hof/reduce",
+    "hof/sort-fn",
+    "string/split",
+    "string/length",
+    "regex/test",
+    "regex/replace",
+    "regex/match",
+    "group/sum",
+    "group/nested",
+    "sort/multi",
+    "sort/desc",
+    "large/sum",
+    "large/filter",
+    "large/projection",
+    "large/numbers"
+  ],
+  "javaWins": [
+    "family/analytical 0.63x/0.73x (9.5 us vs 15.1 us)",
+    "family/analytical-reduced 0.79x/0.95x (10.7 us vs 13.4 us)",
+    "orders/field 0.45x/0.46x (48 ns vs 107 ns)",
+    "orders/map-filter 0.61x/0.61x (16.6 us vs 27.4 us)",
+    "hof/filter-count 0.95x/7.02x (71.1 us vs 74.8 us)",
+    "hof/tail-recursion 0.74x/0.76x (42.2 us vs 56.8 us)",
+    "string/build 0.94x/0.94x (98.1 us vs 104.0 us)",
+    "string/contains 0.48x/0.48x (60.3 us vs 126.4 us)",
+    "transform/update 0.79x/0.79x (549.7 us vs 695.7 us)",
+    "large/index 0.42x/0.42x (74 ns vs 176 ns)",
+    "large/range 0.83x/3.82x (221.1 us vs 266.0 us)"
+  ],
+  "javaWinsJit": [
+    "family/analytical",
+    "family/analytical-reduced",
+    "orders/field",
+    "orders/map-filter",
+    "hof/tail-recursion",
+    "string/build",
+    "string/contains",
+    "transform/update",
+    "large/index"
+  ],
+  "minWins": [
+    "family/analytical 0.41x",
+    "family/analytical-reduced 0.60x",
+    "orders/field 0.31x",
+    "orders/map-filter 0.57x",
+    "hof/map-sum 0.94x",
+    "hof/filter-count 0.70x",
+    "hof/tail-recursion 0.52x",
+    "string/build 0.74x",
+    "string/split 0.77x",
+    "string/contains 0.40x",
+    "transform/update 0.72x",
+    "large/projection 0.81x",
+    "large/index 0.36x",
+    "large/numbers 0.81x",
+    "large/range 0.69x"
+  ],
+  "bigMoves": [
+    "family/analytical: 0.93x -> 0.63x (Java 14.3 us->9.5 us, ours 15.4 us->15.1 us)",
+    "orders/path: 1.23x -> 2.56x (Java 17.8 us->15.7 us, ours 14.5 us->6.1 us)",
+    "orders/predicate: 1.41x -> 2.23x (Java 29.7 us->37.8 us, ours 21.1 us->17.0 us)",
+    "orders/aggregate: 1.24x -> 1.57x (Java 30.4 us->33.7 us, ours 24.4 us->21.4 us)",
+    "string/build: 0.71x -> 0.94x (Java 89.6 us->98.1 us, ours 126.1 us->104.0 us)",
+    "string/split: 1.74x -> 1.07x (Java 1.07 ms->621.5 us, ours 616.5 us->582.1 us)",
+    "string/length: 0.95x -> 2.15x (Java 52.3 us->65.9 us, ours 54.9 us->30.7 us)",
+    "group/sum: 3.41x -> 4.30x (Java 132.5 us->148.8 us, ours 38.9 us->34.6 us)",
+    "large/projection: 1.64x -> 1.09x (Java 274.0 us->173.2 us, ours 166.7 us->159.6 us)"
+  ],
+  "noisy": [
+    "family/analytical java 1.17 ours 1.04",
+    "family/analytical-reduced java 1.18 ours 1.03",
+    "orders/path java 1.49 ours 1.16",
+    "orders/predicate java 1.46 ours 1.05",
+    "orders/aggregate java 1.23 ours 1.04",
+    "orders/sort java 1.26 ours 1.18",
+    "hof/map-sum java 1.39 ours 1.04",
+    "hof/filter-count java 1.21 ours 1.01",
+    "hof/sort-fn java 1.89 ours 1.03",
+    "string/split java 1.28 ours 1.01",
+    "string/contains java 1.26 ours 1.02",
+    "string/length java 1.32 ours 1.03",
+    "regex/replace java 1.04 ours 1.23",
+    "regex/match java 1.23 ours 1.05",
+    "group/sum java 1.61 ours 1.05",
+    "transform/update java 1.20 ours 1.02",
+    "large/index java 1.22 ours 1.06",
+    "large/range java 1.09 ours 1.18"
+  ],
+  "perCase": [
+    {
+      "id": "family/analytical",
+      "java_runs_ns": [
+        9499,
+        9951.2,
+        8507.6
+      ],
+      "java_min_runs_ns": [
+        6124.1,
+        8498.8,
+        5806.9
+      ],
+      "ours_runs_ns": [
+        14593.9,
+        15096.7,
+        15151.5
+      ],
+      "jit_runs_ns": [
+        12693.7,
+        12952.4,
+        13134.9
+      ],
+      "r": 0.629,
+      "rj": 0.733,
+      "rMin": 0.406,
+      "rjMin": 0.473
+    },
+    {
+      "id": "family/analytical-reduced",
+      "java_runs_ns": [
+        10680.7,
+        9242.7,
+        10884.9
+      ],
+      "java_min_runs_ns": [
+        8093.5,
+        6282,
+        9142.5
+      ],
+      "ours_runs_ns": [
+        13518.5,
+        13129.6,
+        13438.2
+      ],
+      "jit_runs_ns": [
+        11277.7,
+        11173.3,
+        11528.7
+      ],
+      "r": 0.795,
+      "rj": 0.947,
+      "rMin": 0.602,
+      "rjMin": 0.718
+    },
+    {
+      "id": "orders/field",
+      "java_runs_ns": [
+        43.1,
+        48.2,
+        48.1
+      ],
+      "java_min_runs_ns": [
+        32.4,
+        35.6,
+        33.4
+      ],
+      "ours_runs_ns": [
+        106,
+        107.8,
+        107.3
+      ],
+      "jit_runs_ns": [
+        104.7,
+        108.7,
+        105.5
+      ],
+      "r": 0.449,
+      "rj": 0.456,
+      "rMin": 0.311,
+      "rjMin": 0.316
+    },
+    {
+      "id": "orders/path",
+      "java_runs_ns": [
+        15583.7,
+        15700.1,
+        23243.4
+      ],
+      "java_min_runs_ns": [
+        14919.6,
+        14207.7,
+        17374.9
+      ],
+      "ours_runs_ns": [
+        6004.3,
+        6942.3,
+        6132.9
+      ],
+      "jit_runs_ns": [
+        6049,
+        6891.6,
+        6123.5
+      ],
+      "r": 2.56,
+      "rj": 2.564,
+      "rMin": 2.433,
+      "rjMin": 2.436
+    },
+    {
+      "id": "orders/predicate",
+      "java_runs_ns": [
+        46238.3,
+        31696.3,
+        37801.5
+      ],
+      "java_min_runs_ns": [
+        36306.3,
+        24091.5,
+        25148.4
+      ],
+      "ours_runs_ns": [
+        16872.3,
+        17713,
+        16955.7
+      ],
+      "jit_runs_ns": [
+        16937.5,
+        17860.7,
+        17667.3
+      ],
+      "r": 2.229,
+      "rj": 2.14,
+      "rMin": 1.483,
+      "rjMin": 1.423
+    },
+    {
+      "id": "orders/aggregate",
+      "java_runs_ns": [
+        33739.7,
+        29753.4,
+        36582.5
+      ],
+      "java_min_runs_ns": [
+        25070.7,
+        24749.4,
+        23884.6
+      ],
+      "ours_runs_ns": [
+        21177.7,
+        21950,
+        21433.5
+      ],
+      "jit_runs_ns": [
+        4496.3,
+        4561.5,
+        4492.8
+      ],
+      "r": 1.574,
+      "rj": 7.504,
+      "rMin": 1.155,
+      "rjMin": 5.504
+    },
+    {
+      "id": "orders/map-filter",
+      "java_runs_ns": [
+        16576.1,
+        18274.2,
+        16405
+      ],
+      "java_min_runs_ns": [
+        15769.5,
+        15481.5,
+        15484.8
+      ],
+      "ours_runs_ns": [
+        27392.9,
+        27333.2,
+        27401.6
+      ],
+      "jit_runs_ns": [
+        27537.6,
+        27000.8,
+        27267.1
+      ],
+      "r": 0.605,
+      "rj": 0.608,
+      "rMin": 0.565,
+      "rjMin": 0.568
+    },
+    {
+      "id": "orders/sort",
+      "java_runs_ns": [
+        50379.8,
+        46727.6,
+        40091.3
+      ],
+      "java_min_runs_ns": [
+        38691.4,
+        36770,
+        37986.4
+      ],
+      "ours_runs_ns": [
+        22369.6,
+        19659.6,
+        18950.9
+      ],
+      "jit_runs_ns": [
+        22293.1,
+        20365,
+        18914.1
+      ],
+      "r": 2.377,
+      "rj": 2.294,
+      "rMin": 1.932,
+      "rjMin": 1.865
+    },
+    {
+      "id": "hof/map-sum",
+      "java_runs_ns": [
+        86189,
+        66433,
+        92434.9
+      ],
+      "java_min_runs_ns": [
+        64682.5,
+        63378.6,
+        63822.6
+      ],
+      "ours_runs_ns": [
+        67637.2,
+        67103.9,
+        69475.7
+      ],
+      "jit_runs_ns": [
+        15287.5,
+        15402.6,
+        15414.3
+      ],
+      "r": 1.274,
+      "rj": 5.596,
+      "rMin": 0.944,
+      "rjMin": 4.144
+    },
+    {
+      "id": "hof/filter-count",
+      "java_runs_ns": [
+        71146.9,
+        63624.6,
+        77009.7
+      ],
+      "java_min_runs_ns": [
+        52619.6,
+        50605,
+        52031.8
+      ],
+      "ours_runs_ns": [
+        74788.2,
+        74257.4,
+        74794.9
+      ],
+      "jit_runs_ns": [
+        10141.8,
+        10132.2,
+        10201.7
+      ],
+      "r": 0.951,
+      "rj": 7.015,
+      "rMin": 0.696,
+      "rjMin": 5.13
+    },
+    {
+      "id": "hof/reduce",
+      "java_runs_ns": [
+        542249,
+        511120,
+        519131.4
+      ],
+      "java_min_runs_ns": [
+        414127.6,
+        377786.3,
+        396688.6
+      ],
+      "ours_runs_ns": [
+        204498.1,
+        224043.8,
+        231672.7
+      ],
+      "jit_runs_ns": [
+        28305.9,
+        28989.9,
+        28558
+      ],
+      "r": 2.317,
+      "rj": 18.178,
+      "rMin": 1.771,
+      "rjMin": 13.891
+    },
+    {
+      "id": "hof/tail-recursion",
+      "java_runs_ns": [
+        42735.4,
+        42156.9,
+        37260
+      ],
+      "java_min_runs_ns": [
+        32890.9,
+        28970.1,
+        29586.8
+      ],
+      "ours_runs_ns": [
+        54920.1,
+        58954.1,
+        56838.1
+      ],
+      "jit_runs_ns": [
+        55636.7,
+        55399.5,
+        54871.2
+      ],
+      "r": 0.742,
+      "rj": 0.761,
+      "rMin": 0.521,
+      "rjMin": 0.534
+    },
+    {
+      "id": "hof/sort-fn",
+      "java_runs_ns": [
+        5464672.7,
+        2894214.3,
+        3598880
+      ],
+      "java_min_runs_ns": [
+        3106736.4,
+        2734628.6,
+        2828470
+      ],
+      "ours_runs_ns": [
+        766825,
+        790325,
+        765600
+      ],
+      "jit_runs_ns": [
+        768656.3,
+        789950,
+        767393.8
+      ],
+      "r": 4.693,
+      "rj": 4.682,
+      "rMin": 3.689,
+      "rjMin": 3.68
+    },
+    {
+      "id": "string/build",
+      "java_runs_ns": [
+        102278.7,
+        98147.5,
+        91980.6
+      ],
+      "java_min_runs_ns": [
+        76655.7,
+        76938.2,
+        75479.3
+      ],
+      "ours_runs_ns": [
+        103972,
+        104511.5,
+        103770
+      ],
+      "jit_runs_ns": [
+        104832.3,
+        103758,
+        104035
+      ],
+      "r": 0.944,
+      "rj": 0.943,
+      "rMin": 0.737,
+      "rjMin": 0.737
+    },
+    {
+      "id": "string/split",
+      "java_runs_ns": [
+        708438.9,
+        553924.3,
+        621498.3
+      ],
+      "java_min_runs_ns": [
+        447804.2,
+        462627,
+        442389.7
+      ],
+      "ours_runs_ns": [
+        588265,
+        580185,
+        582115
+      ],
+      "jit_runs_ns": [
+        583835,
+        581195,
+        588690
+      ],
+      "r": 1.068,
+      "rj": 1.065,
+      "rMin": 0.769,
+      "rjMin": 0.767
+    },
+    {
+      "id": "string/contains",
+      "java_runs_ns": [
+        60288.9,
+        69769.1,
+        55251.8
+      ],
+      "java_min_runs_ns": [
+        50894.6,
+        48915.1,
+        50907.4
+      ],
+      "ours_runs_ns": [
+        126200,
+        128355,
+        126352.5
+      ],
+      "jit_runs_ns": [
+        125727.5,
+        128337.5,
+        126352.5
+      ],
+      "r": 0.477,
+      "rj": 0.477,
+      "rMin": 0.403,
+      "rjMin": 0.403
+    },
+    {
+      "id": "string/length",
+      "java_runs_ns": [
+        77444.9,
+        65925,
+        58802.9
+      ],
+      "java_min_runs_ns": [
+        56971.6,
+        58526.1,
+        53000.4
+      ],
+      "ours_runs_ns": [
+        30398.2,
+        31323.8,
+        30694.8
+      ],
+      "jit_runs_ns": [
+        30338.3,
+        31202.2,
+        30771
+      ],
+      "r": 2.148,
+      "rj": 2.142,
+      "rMin": 1.856,
+      "rjMin": 1.851
+    },
+    {
+      "id": "regex/test",
+      "java_runs_ns": [
+        366358.5,
+        362975.2,
+        384341
+      ],
+      "java_min_runs_ns": [
+        299147.5,
+        279335.4,
+        282698
+      ],
+      "ours_runs_ns": [
+        166986.7,
+        166998.3,
+        169781.7
+      ],
+      "jit_runs_ns": [
+        168535,
+        166893.3,
+        168840
+      ],
+      "r": 2.194,
+      "rj": 2.174,
+      "rMin": 1.693,
+      "rjMin": 1.677
+    },
+    {
+      "id": "regex/replace",
+      "java_runs_ns": [
+        4936491.7,
+        4769520,
+        4783222.2
+      ],
+      "java_min_runs_ns": [
+        3977350,
+        3847640,
+        4018788.9
+      ],
+      "ours_runs_ns": [
+        3699525,
+        4074875,
+        3319525
+      ],
+      "jit_runs_ns": [
+        3861125,
+        4951450,
+        3323750
+      ],
+      "r": 1.293,
+      "rj": 1.239,
+      "rMin": 1.075,
+      "rjMin": 1.03
+    },
+    {
+      "id": "regex/match",
+      "java_runs_ns": [
+        2445255.6,
+        2047307.1,
+        1985294.4
+      ],
+      "java_min_runs_ns": [
+        1885672.2,
+        1889292.9,
+        1876738.9
+      ],
+      "ours_runs_ns": [
+        1587362.5,
+        1667725,
+        1657900
+      ],
+      "jit_runs_ns": [
+        1607400,
+        1657112.5,
+        1710900
+      ],
+      "r": 1.235,
+      "rj": 1.235,
+      "rMin": 1.137,
+      "rjMin": 1.138
+    },
+    {
+      "id": "group/sum",
+      "java_runs_ns": [
+        148784.1,
+        214775.1,
+        133491.1
+      ],
+      "java_min_runs_ns": [
+        116634.9,
+        167769.3,
+        117498.3
+      ],
+      "ours_runs_ns": [
+        34603.8,
+        34225.3,
+        36012.9
+      ],
+      "jit_runs_ns": [
+        34305.5,
+        34257.2,
+        34974.3
+      ],
+      "r": 4.3,
+      "rj": 4.337,
+      "rMin": 3.396,
+      "rjMin": 3.425
+    },
+    {
+      "id": "group/nested",
+      "java_runs_ns": [
+        124429.6,
+        128109,
+        117663.9
+      ],
+      "java_min_runs_ns": [
+        117488.8,
+        113793.5,
+        111277.4
+      ],
+      "ours_runs_ns": [
+        36058.9,
+        36660.5,
+        36442.8
+      ],
+      "jit_runs_ns": [
+        36349.6,
+        36189.3,
+        36275.4
+      ],
+      "r": 3.414,
+      "rj": 3.43,
+      "rMin": 3.123,
+      "rjMin": 3.137
+    },
+    {
+      "id": "sort/multi",
+      "java_runs_ns": [
+        637146.1,
+        581526.7,
+        612236.4
+      ],
+      "java_min_runs_ns": [
+        497235.5,
+        503960,
+        501964.6
+      ],
+      "ours_runs_ns": [
+        197586.5,
+        207634.6,
+        194667.3
+      ],
+      "jit_runs_ns": [
+        196913.5,
+        198707.7,
+        199075
+      ],
+      "r": 3.099,
+      "rj": 3.081,
+      "rMin": 2.54,
+      "rjMin": 2.526
+    },
+    {
+      "id": "sort/desc",
+      "java_runs_ns": [
+        321772,
+        338065.4,
+        369325.4
+      ],
+      "java_min_runs_ns": [
+        267465.3,
+        251987.7,
+        256493.2
+      ],
+      "ours_runs_ns": [
+        50045.5,
+        49348,
+        49054.4
+      ],
+      "jit_runs_ns": [
+        49150.5,
+        49700.5,
+        49333.3
+      ],
+      "r": 6.851,
+      "rj": 6.853,
+      "rMin": 5.198,
+      "rjMin": 5.199
+    },
+    {
+      "id": "transform/update",
+      "java_runs_ns": [
+        647829.9,
+        549711.1,
+        538806.9
+      ],
+      "java_min_runs_ns": [
+        500297.4,
+        482751.4,
+        499848.6
+      ],
+      "ours_runs_ns": [
+        690287.5,
+        701762.5,
+        695662.5
+      ],
+      "jit_runs_ns": [
+        696518.8,
+        697756.3,
+        694943.8
+      ],
+      "r": 0.79,
+      "rj": 0.789,
+      "rMin": 0.719,
+      "rjMin": 0.718
+    },
+    {
+      "id": "large/sum",
+      "java_runs_ns": [
+        19067.3,
+        20807,
+        19448.6
+      ],
+      "java_min_runs_ns": [
+        15225.8,
+        15231.5,
+        15692.6
+      ],
+      "ours_runs_ns": [
+        14983.7,
+        15102.3,
+        15414.9
+      ],
+      "jit_runs_ns": [
+        4145.9,
+        4160.4,
+        4181.8
+      ],
+      "r": 1.288,
+      "rj": 4.675,
+      "rMin": 1.009,
+      "rjMin": 3.661
+    },
+    {
+      "id": "large/filter",
+      "java_runs_ns": [
+        62039.1,
+        56411.1,
+        54216.5
+      ],
+      "java_min_runs_ns": [
+        42658.8,
+        44161,
+        44841.7
+      ],
+      "ours_runs_ns": [
+        42408.5,
+        43787.5,
+        42103.8
+      ],
+      "jit_runs_ns": [
+        10079.6,
+        10121,
+        10093.9
+      ],
+      "r": 1.33,
+      "rj": 5.589,
+      "rMin": 1.041,
+      "rjMin": 4.375
+    },
+    {
+      "id": "large/projection",
+      "java_runs_ns": [
+        166829.7,
+        173234.5,
+        179490.3
+      ],
+      "java_min_runs_ns": [
+        128625.4,
+        131133,
+        126065.7
+      ],
+      "ours_runs_ns": [
+        160775,
+        159590.6,
+        159176.6
+      ],
+      "jit_runs_ns": [
+        162734.4,
+        159535.9,
+        159207.8
+      ],
+      "r": 1.085,
+      "rj": 1.086,
+      "rMin": 0.806,
+      "rjMin": 0.806
+    },
+    {
+      "id": "large/index",
+      "java_runs_ns": [
+        74.3,
+        82.5,
+        67.8
+      ],
+      "java_min_runs_ns": [
+        58.4,
+        63.1,
+        63.9
+      ],
+      "ours_runs_ns": [
+        176,
+        186.2,
+        175.5
+      ],
+      "jit_runs_ns": [
+        176.9,
+        179.7,
+        176.1
+      ],
+      "r": 0.422,
+      "rj": 0.42,
+      "rMin": 0.358,
+      "rjMin": 0.357
+    },
+    {
+      "id": "large/numbers",
+      "java_runs_ns": [
+        225594.7,
+        217083.2,
+        220845.7
+      ],
+      "java_min_runs_ns": [
+        175981.4,
+        172779.8,
+        172610.7
+      ],
+      "ours_runs_ns": [
+        213281.3,
+        236297.7,
+        209543.8
+      ],
+      "jit_runs_ns": [
+        98227.9,
+        101675,
+        98119.2
+      ],
+      "r": 1.035,
+      "rj": 2.248,
+      "rMin": 0.81,
+      "rjMin": 1.759
+    },
+    {
+      "id": "large/range",
+      "java_runs_ns": [
+        221094,
+        217223.6,
+        236388.6
+      ],
+      "java_min_runs_ns": [
+        185559.6,
+        177507.9,
+        182427.2
+      ],
+      "ours_runs_ns": [
+        255855,
+        301130.6,
+        265995
+      ],
+      "jit_runs_ns": [
+        55852.2,
+        64824.4,
+        57835.8
+      ],
+      "r": 0.831,
+      "rj": 3.823,
+      "rMin": 0.686,
+      "rjMin": 3.154
+    }
+  ]
+}

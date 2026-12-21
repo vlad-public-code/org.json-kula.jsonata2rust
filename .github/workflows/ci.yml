@@ -1,0 +1,138 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# least privilege for the GITHUB_TOKEN of every job
+permissions:
+  contents: read
+
+# Third-party actions are referenced by tag. TODO: pin them to full commit SHAs (and let
+# Dependabot update them); the SHAs were not available when this was written.
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTDOCFLAGS: "-D warnings"
+
+jobs:
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --all -- --check
+
+  clippy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      # stable is >= 1.97, so the `cranelift` feature (and with it the `jit` module) is linted too
+      - run: cargo clippy --all-targets --features conformance-tests,cranelift -- -D clippy::correctness -D clippy::suspicious
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      # The "quick set" of docs/test-results.md: unit, conformance (the official JSONata suite needs
+      # feature `conformance-tests`), differential, evaluator, regressions, security, front end, threads,
+      # memory, cross-port and doc tests, in release mode like the benchmarks.
+      # (cargo refuses `--doc` together with other target options, so the doc tests are a second step)
+      - run: cargo test --release --features conformance-tests --lib --test conformance --test differential --test evaluator --test regressions --test security --test frontend_suite --test threads --test memory --test cross_port
+      - run: cargo test --release --features conformance-tests --doc
+      # `crates_conformance` only prints its usage without arguments; scoring the other crates is
+      # slow and memory hungry and is run by hand (docs/conformance.md).
+
+  cranelift:
+    # the opt-in native kernels (feature `cranelift`, needs Rust 1.97): the command of
+    # docs/test-results.md, with every suite expression compiled with the Cranelift option.
+    # macos-latest is arm64 (aarch64 kernels, MAP_JIT): never run so far, see docs/test-results.md.
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --release --features conformance-tests,cranelift --lib --test conformance --test differential --test evaluator --test regressions --test security --test frontend_suite --test threads --test memory --test cross_port --test jit
+        env:
+          J2R_CRANELIFT: "1"
+
+  deny:
+    # advisories (RustSec), licences, banned / duplicate crates and sources of the dependency graph;
+    # configured by deny.toml
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check advisories bans licenses sources
+
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.85.0
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check --lib --locked
+      # the `serde_json` feature (foreign input variants, SPEC D17) is optional: the library must build without it
+      - run: cargo check --lib --locked --no-default-features
+
+  msrv-cranelift:
+    # the `cranelift` feature needs Rust 1.97 (the MSRV of the Cranelift crates)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.97.0
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check --lib --locked --features cranelift
+
+  doc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo doc --no-deps --features cranelift
+      - run: cargo run --example quickstart && cargo run --example bindings && cargo run --example custom_function && cargo run --example threads
+
+  miri:
+    # Miri covers the unit tests of the runtime modules that hold `unsafe` (arena, shape, value and
+    # the runtime integration tests, which exercise document ingest) and the thread tests. The
+    # filter leaves out the built-in unit tests (`runtime::builtins::*`): they hold no `unsafe`, are
+    # very slow under Miri (regex, date/time) and three numeric ones fail there for reasons not
+    # related to `unsafe`. The `jit` module cannot run under Miri (generated machine code). See
+    # SPEC D16 and docs/value-layer.md section 6.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: miri
+      - uses: Swatinem/rust-cache@v2
+      # Under Miri the stack guard uses its fixed-budget fallback (Miri cannot call
+      # `pthread_getattr_np`), and `wide_objects_and_colliding_keys` is ignored (hours there).
+      # Both steps took under 5 minutes in a local Linux container (docs/test-results.md).
+      - run: cargo miri test --lib --features conformance-tests -- runtime::tests:: runtime::arena:: runtime::shape:: runtime::value::
+        env:
+          MIRIFLAGS: -Zmiri-disable-isolation
+        timeout-minutes: 60
+      - run: cargo miri test --test threads --features conformance-tests -- --skip shared_expression_shared_document --skip concurrent_ingest_of_same_text
+        env:
+          MIRIFLAGS: -Zmiri-disable-isolation
+        timeout-minutes: 60

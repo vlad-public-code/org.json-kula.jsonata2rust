@@ -1,0 +1,8 @@
+date: 2026-11-15
+cpu: 11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz
+ram_gb: 15.7
+os: Microsoft Windows 11 Pro 10.0.26200
+rustc: rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo: cargo 1.97.1 (c980f4866 2026-06-30)
+node: v24.14.1
+java: openjdk version "21.0.10" 2026-01-20 LTS

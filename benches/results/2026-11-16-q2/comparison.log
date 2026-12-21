@@ -1,0 +1,678 @@
+﻿cargo :     Finished `bench` profile [optimized + debuginfo] target(s) in 0.14s
+At <repo>\scripts\run_baselines.ps1:80 char:3
++   cargo bench --bench comparison @feat 2>&1 | Tee-Object (Join-Path $ ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (    Finished `b...get(s) in 0.14s:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+     Running benches\comparison\main.rs (target\release\deps\comparison-18f3b95a16f97d03.exe)
+Gnuplot not found, using plotters backend
+== jsonata2rust comparison benchmark ==
+rustc: rustc 1.97.1 (8bab26f4f 2026-07-14)
+crates: jsonata 0.0.0 (johanventer/jsonata-rust), jsonata-core 2.2.14, criterion 0.8.2, jsonata2rust (feature ours)
+os/arch: windows/x86_64
+cases: 6   subjects: jsonata2rust, jsonata-core, jsonata
+Benchmarking orders.field/jsonata2rust.eval.doc
+Benchmarking orders.field/jsonata2rust.eval.doc: Warming up for 500.00 ms
+Benchmarking orders.field/jsonata2rust.eval.doc: Collecting 30 samples in estimated 2.0000 s (17M iterations)
+Benchmarking orders.field/jsonata2rust.eval.doc: Analyzing
+orders.field/jsonata2rust.eval.doc
+                        time:   [117.79 ns 119.80 ns 123.52 ns]
+Found 3 outliers among 30 measurements (10.00%)
+  3 (10.00%) high severe
+Benchmarking orders.field/jsonata2rust.eval.serde
+Benchmarking orders.field/jsonata2rust.eval.serde: Warming up for 500.00 ms
+Benchmarking orders.field/jsonata2rust.eval.serde: Collecting 30 samples in estimated 2.0001 s (10M iterations)
+Benchmarking orders.field/jsonata2rust.eval.serde: Analyzing
+orders.field/jsonata2rust.eval.serde
+                        time:   [182.20 ns 188.72 ns 197.11 ns]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high severe
+Benchmarking orders.field/jsonata2rust.e2e.doc
+Benchmarking orders.field/jsonata2rust.e2e.doc: Warming up for 500.00 ms
+Benchmarking orders.field/jsonata2rust.e2e.doc: Collecting 30 samples in estimated 2.0341 s (19k iterations)
+Benchmarking orders.field/jsonata2rust.e2e.doc: Analyzing
+orders.field/jsonata2rust.e2e.doc
+                        time:   [108.03 µs 111.39 µs 114.73 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking orders.field/jsonata2rust.e2e.serde
+Benchmarking orders.field/jsonata2rust.e2e.serde: Warming up for 500.00 ms
+Benchmarking orders.field/jsonata2rust.e2e.serde: Collecting 30 samples in estimated 2.1753 s (5580 iterations)
+Benchmarking orders.field/jsonata2rust.e2e.serde: Analyzing
+orders.field/jsonata2rust.e2e.serde
+                        time:   [359.47 µs 378.75 µs 399.52 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking orders.field/jsonata2rust.ingest
+Benchmarking orders.field/jsonata2rust.ingest: Warming up for 500.00 ms
+Benchmarking orders.field/jsonata2rust.ingest: Collecting 30 samples in estimated 2.0333 s (20k iterations)
+Benchmarking orders.field/jsonata2rust.ingest: Analyzing
+orders.field/jsonata2rust.ingest
+                        time:   [107.84 µs 111.46 µs 115.06 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking orders.field/jsonata2rust.serialise
+Benchmarking orders.field/jsonata2rust.serialise: Warming up for 500.00 ms
+Benchmarking orders.field/jsonata2rust.serialise: Collecting 30 samples in estimated 2.0000 s (38M iterations)
+Benchmarking orders.field/jsonata2rust.serialise: Analyzing
+orders.field/jsonata2rust.serialise
+                        time:   [51.627 ns 53.850 ns 56.141 ns]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking orders.field/jsonata2rust.compile
+Benchmarking orders.field/jsonata2rust.compile: Warming up for 500.00 ms
+Benchmarking orders.field/jsonata2rust.compile: Collecting 30 samples in estimated 2.0024 s (315k iterations)
+Benchmarking orders.field/jsonata2rust.compile: Analyzing
+orders.field/jsonata2rust.compile
+                        time:   [6.2014 µs 6.5082 µs 6.8350 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high severe
+Benchmarking orders.field/jsonata-core.eval
+Benchmarking orders.field/jsonata-core.eval: Warming up for 500.00 ms
+Benchmarking orders.field/jsonata-core.eval: Collecting 30 samples in estimated 2.0001 s (3.5M iterations)
+Benchmarking orders.field/jsonata-core.eval: Analyzing
+orders.field/jsonata-core.eval
+                        time:   [466.44 ns 481.64 ns 498.76 ns]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking orders.field/jsonata-core.e2e
+Benchmarking orders.field/jsonata-core.e2e: Warming up for 500.00 ms
+Benchmarking orders.field/jsonata-core.e2e: Collecting 30 samples in estimated 2.1810 s (5580 iterations)
+Benchmarking orders.field/jsonata-core.e2e: Analyzing
+orders.field/jsonata-core.e2e
+                        time:   [366.11 µs 381.04 µs 397.25 µs]
+Benchmarking orders.field/jsonata-core.ingest
+Benchmarking orders.field/jsonata-core.ingest: Warming up for 500.00 ms
+Benchmarking orders.field/jsonata-core.ingest: Collecting 30 samples in estimated 2.1606 s (5580 iterations)
+Benchmarking orders.field/jsonata-core.ingest: Analyzing
+orders.field/jsonata-core.ingest
+                        time:   [385.83 µs 403.93 µs 425.35 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking orders.field/jsonata-core.serialise
+Benchmarking orders.field/jsonata-core.serialise: Warming up for 500.00 ms
+Benchmarking orders.field/jsonata-core.serialise: Collecting 30 samples in estimated 2.0000 s (38M iterations)
+Benchmarking orders.field/jsonata-core.serialise: Analyzing
+orders.field/jsonata-core.serialise
+                        time:   [49.696 ns 53.421 ns 57.660 ns]
+Found 3 outliers among 30 measurements (10.00%)
+  2 (6.67%) high mild
+  1 (3.33%) high severe
+Benchmarking orders.field/jsonata-core.compile
+Benchmarking orders.field/jsonata-core.compile: Warming up for 500.00 ms
+Benchmarking orders.field/jsonata-core.compile: Collecting 30 samples in estimated 2.0015 s (418k iterations)
+Benchmarking orders.field/jsonata-core.compile: Analyzing
+orders.field/jsonata-core.compile
+                        time:   [3.9197 µs 4.3673 µs 4.9074 µs]
+Benchmarking orders.field/jsonata.eval
+Benchmarking orders.field/jsonata.eval: Warming up for 500.00 ms
+Benchmarking orders.field/jsonata.eval: Collecting 30 samples in estimated 2.0127 s (19k iterations)
+Benchmarking orders.field/jsonata.eval: Analyzing
+orders.field/jsonata.eval
+                        time:   [12.227 µs 12.728 µs 13.232 µs]
+Benchmarking orders.field/jsonata.e2e
+Benchmarking orders.field/jsonata.e2e: Warming up for 500.00 ms
+Benchmarking orders.field/jsonata.e2e: Collecting 30 samples in estimated 3.0167 s (930 iterations)
+Benchmarking orders.field/jsonata.e2e: Analyzing
+orders.field/jsonata.e2e
+                        time:   [3.4011 ms 3.4756 ms 3.5414 ms]
+Benchmarking orders.field/jsonata.compile
+Benchmarking orders.field/jsonata.compile: Warming up for 500.00 ms
+Benchmarking orders.field/jsonata.compile: Collecting 30 samples in estimated 2.0008 s (837k iterations)
+Benchmarking orders.field/jsonata.compile: Analyzing
+orders.field/jsonata.compile
+                        time:   [1.8853 µs 2.0072 µs 2.1324 µs]
+
+Benchmarking orders.path/jsonata2rust.eval.doc
+Benchmarking orders.path/jsonata2rust.eval.doc: Warming up for 500.00 ms
+Benchmarking orders.path/jsonata2rust.eval.doc: Collecting 30 samples in estimated 2.0028 s (85k iterations)
+Benchmarking orders.path/jsonata2rust.eval.doc: Analyzing
+orders.path/jsonata2rust.eval.doc
+                        time:   [21.932 µs 23.170 µs 24.337 µs]
+Benchmarking orders.path/jsonata2rust.eval.serde
+Benchmarking orders.path/jsonata2rust.eval.serde: Warming up for 500.00 ms
+Benchmarking orders.path/jsonata2rust.eval.serde: Collecting 30 samples in estimated 2.0270 s (33k iterations)
+Benchmarking orders.path/jsonata2rust.eval.serde: Analyzing
+orders.path/jsonata2rust.eval.serde
+                        time:   [55.417 µs 57.333 µs 59.345 µs]
+Benchmarking orders.path/jsonata2rust.e2e.doc
+Benchmarking orders.path/jsonata2rust.e2e.doc: Warming up for 500.00 ms
+Benchmarking orders.path/jsonata2rust.e2e.doc: Collecting 30 samples in estimated 2.0153 s (7440 iterations)
+Benchmarking orders.path/jsonata2rust.e2e.doc: Analyzing
+orders.path/jsonata2rust.e2e.doc
+                        time:   [271.64 µs 285.95 µs 300.22 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking orders.path/jsonata2rust.e2e.serde
+Benchmarking orders.path/jsonata2rust.e2e.serde: Warming up for 500.00 ms
+Benchmarking orders.path/jsonata2rust.e2e.serde: Collecting 30 samples in estimated 2.1709 s (3720 iterations)
+Benchmarking orders.path/jsonata2rust.e2e.serde: Analyzing
+orders.path/jsonata2rust.e2e.serde
+                        time:   [596.39 µs 638.80 µs 679.13 µs]
+Benchmarking orders.path/jsonata2rust.ingest
+Benchmarking orders.path/jsonata2rust.ingest: Warming up for 500.00 ms
+Benchmarking orders.path/jsonata2rust.ingest: Collecting 30 samples in estimated 2.0705 s (8370 iterations)
+Benchmarking orders.path/jsonata2rust.ingest: Analyzing
+orders.path/jsonata2rust.ingest
+                        time:   [223.79 µs 233.60 µs 245.21 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking orders.path/jsonata2rust.serialise
+Benchmarking orders.path/jsonata2rust.serialise: Warming up for 500.00 ms
+Benchmarking orders.path/jsonata2rust.serialise: Collecting 30 samples in estimated 2.0040 s (100k iterations)
+Benchmarking orders.path/jsonata2rust.serialise: Analyzing
+orders.path/jsonata2rust.serialise
+                        time:   [22.112 µs 23.336 µs 24.684 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking orders.path/jsonata2rust.compile
+Benchmarking orders.path/jsonata2rust.compile: Warming up for 500.00 ms
+Benchmarking orders.path/jsonata2rust.compile: Collecting 30 samples in estimated 2.0009 s (220k iterations)
+Benchmarking orders.path/jsonata2rust.compile: Analyzing
+orders.path/jsonata2rust.compile
+                        time:   [9.1459 µs 9.6481 µs 10.121 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking orders.path/jsonata-core.eval
+Benchmarking orders.path/jsonata-core.eval: Warming up for 500.00 ms
+Benchmarking orders.path/jsonata-core.eval: Collecting 30 samples in estimated 2.0030 s (26k iterations)
+Benchmarking orders.path/jsonata-core.eval: Analyzing
+orders.path/jsonata-core.eval
+                        time:   [78.183 µs 81.502 µs 85.670 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking orders.path/jsonata-core.e2e
+Benchmarking orders.path/jsonata-core.e2e: Warming up for 500.00 ms
+Benchmarking orders.path/jsonata-core.e2e: Collecting 30 samples in estimated 2.2896 s (3255 iterations)
+Benchmarking orders.path/jsonata-core.e2e: Analyzing
+orders.path/jsonata-core.e2e
+                        time:   [676.05 µs 691.73 µs 707.46 µs]
+Found 4 outliers among 30 measurements (13.33%)
+  3 (10.00%) low mild
+  1 (3.33%) high mild
+Benchmarking orders.path/jsonata-core.ingest
+Benchmarking orders.path/jsonata-core.ingest: Warming up for 500.00 ms
+Benchmarking orders.path/jsonata-core.ingest: Collecting 30 samples in estimated 2.1745 s (3255 iterations)
+Benchmarking orders.path/jsonata-core.ingest: Analyzing
+orders.path/jsonata-core.ingest
+                        time:   [533.23 µs 567.92 µs 614.90 µs]
+Benchmarking orders.path/jsonata-core.serialise
+Benchmarking orders.path/jsonata-core.serialise: Warming up for 500.00 ms
+Benchmarking orders.path/jsonata-core.serialise: Collecting 30 samples in estimated 2.0014 s (281k iterations)
+Benchmarking orders.path/jsonata-core.serialise: Analyzing
+orders.path/jsonata-core.serialise
+                        time:   [6.9262 µs 7.4976 µs 8.1697 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  2 (6.67%) high mild
+Benchmarking orders.path/jsonata-core.compile
+Benchmarking orders.path/jsonata-core.compile: Warming up for 500.00 ms
+Benchmarking orders.path/jsonata-core.compile: Collecting 30 samples in estimated 2.0001 s (774k iterations)
+Benchmarking orders.path/jsonata-core.compile: Analyzing
+orders.path/jsonata-core.compile
+                        time:   [2.6364 µs 2.7322 µs 2.8378 µs]
+Benchmarking orders.path/jsonata.eval
+Benchmarking orders.path/jsonata.eval: Warming up for 500.00 ms
+Benchmarking orders.path/jsonata.eval: Collecting 30 samples in estimated 2.0507 s (16k iterations)
+Benchmarking orders.path/jsonata.eval: Analyzing
+orders.path/jsonata.eval
+                        time:   [53.274 µs 56.494 µs 59.165 µs]
+Benchmarking orders.path/jsonata.e2e
+Benchmarking orders.path/jsonata.e2e: Warming up for 500.00 ms
+Benchmarking orders.path/jsonata.e2e: Collecting 30 samples in estimated 2.7378 s (930 iterations)
+Benchmarking orders.path/jsonata.e2e: Analyzing
+orders.path/jsonata.e2e time:   [2.8054 ms 2.9442 ms 3.0781 ms]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking orders.path/jsonata.compile
+Benchmarking orders.path/jsonata.compile: Warming up for 500.00 ms
+Benchmarking orders.path/jsonata.compile: Collecting 30 samples in estimated 2.0006 s (1.2M iterations)
+Benchmarking orders.path/jsonata.compile: Analyzing
+orders.path/jsonata.compile
+                        time:   [1.4784 µs 1.5440 µs 1.6328 µs]
+Found 3 outliers among 30 measurements (10.00%)
+  2 (6.67%) high mild
+  1 (3.33%) high severe
+
+Benchmarking orders.predicate/jsonata2rust.eval.doc
+Benchmarking orders.predicate/jsonata2rust.eval.doc: Warming up for 500.00 ms
+Benchmarking orders.predicate/jsonata2rust.eval.doc: Collecting 30 samples in estimated 2.0055 s (77k iterations)
+Benchmarking orders.predicate/jsonata2rust.eval.doc: Analyzing
+orders.predicate/jsonata2rust.eval.doc
+                        time:   [25.096 µs 26.327 µs 27.462 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high severe
+Benchmarking orders.predicate/jsonata2rust.eval.serde
+Benchmarking orders.predicate/jsonata2rust.eval.serde: Warming up for 500.00 ms
+Benchmarking orders.predicate/jsonata2rust.eval.serde: Collecting 30 samples in estimated 2.0010 s (29k iterations)
+Benchmarking orders.predicate/jsonata2rust.eval.serde: Analyzing
+orders.predicate/jsonata2rust.eval.serde
+                        time:   [64.598 µs 68.085 µs 71.812 µs]
+Found 3 outliers among 30 measurements (10.00%)
+  1 (3.33%) high mild
+  2 (6.67%) high severe
+Benchmarking orders.predicate/jsonata2rust.e2e.doc
+Benchmarking orders.predicate/jsonata2rust.e2e.doc: Warming up for 500.00 ms
+Benchmarking orders.predicate/jsonata2rust.e2e.doc: Collecting 30 samples in estimated 2.1503 s (6045 iterations)
+Benchmarking orders.predicate/jsonata2rust.e2e.doc: Analyzing
+orders.predicate/jsonata2rust.e2e.doc
+                        time:   [288.13 µs 305.96 µs 322.98 µs]
+Benchmarking orders.predicate/jsonata2rust.e2e.serde
+Benchmarking orders.predicate/jsonata2rust.e2e.serde: Warming up for 500.00 ms
+Benchmarking orders.predicate/jsonata2rust.e2e.serde: Collecting 30 samples in estimated 2.0657 s (3255 iterations)
+Benchmarking orders.predicate/jsonata2rust.e2e.serde: Analyzing
+orders.predicate/jsonata2rust.e2e.serde
+                        time:   [484.49 µs 511.08 µs 546.15 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking orders.predicate/jsonata2rust.ingest
+Benchmarking orders.predicate/jsonata2rust.ingest: Warming up for 500.00 ms
+Benchmarking orders.predicate/jsonata2rust.ingest: Collecting 30 samples in estimated 2.1048 s (8370 iterations)
+Benchmarking orders.predicate/jsonata2rust.ingest: Analyzing
+orders.predicate/jsonata2rust.ingest
+                        time:   [237.78 µs 248.51 µs 259.87 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking orders.predicate/jsonata2rust.serialise
+Benchmarking orders.predicate/jsonata2rust.serialise: Warming up for 500.00 ms
+Benchmarking orders.predicate/jsonata2rust.serialise: Collecting 30 samples in estimated 2.0002 s (91k iterations)
+Benchmarking orders.predicate/jsonata2rust.serialise: Analyzing
+orders.predicate/jsonata2rust.serialise
+                        time:   [13.783 µs 14.521 µs 15.340 µs]
+Found 3 outliers among 30 measurements (10.00%)
+  3 (10.00%) high mild
+Benchmarking orders.predicate/jsonata2rust.compile
+Benchmarking orders.predicate/jsonata2rust.compile: Warming up for 500.00 ms
+Benchmarking orders.predicate/jsonata2rust.compile: Collecting 30 samples in estimated 2.0032 s (176k iterations)
+Benchmarking orders.predicate/jsonata2rust.compile: Analyzing
+orders.predicate/jsonata2rust.compile
+                        time:   [10.699 µs 11.200 µs 11.730 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking orders.predicate/jsonata-core.eval
+Benchmarking orders.predicate/jsonata-core.eval: Warming up for 500.00 ms
+Benchmarking orders.predicate/jsonata-core.eval: Collecting 30 samples in estimated 2.0453 s (11k iterations)
+Benchmarking orders.predicate/jsonata-core.eval: Analyzing
+orders.predicate/jsonata-core.eval
+                        time:   [173.12 µs 178.59 µs 184.13 µs]
+Found 3 outliers among 30 measurements (10.00%)
+  1 (3.33%) high mild
+  2 (6.67%) high severe
+Benchmarking orders.predicate/jsonata-core.e2e
+Benchmarking orders.predicate/jsonata-core.e2e: Warming up for 500.00 ms
+Benchmarking orders.predicate/jsonata-core.e2e: Collecting 30 samples in estimated 2.2299 s (3255 iterations)
+Benchmarking orders.predicate/jsonata-core.e2e: Analyzing
+orders.predicate/jsonata-core.e2e
+                        time:   [650.11 µs 676.05 µs 711.44 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking orders.predicate/jsonata-core.ingest
+Benchmarking orders.predicate/jsonata-core.ingest: Warming up for 500.00 ms
+Benchmarking orders.predicate/jsonata-core.ingest: Collecting 30 samples in estimated 2.1682 s (4650 iterations)
+Benchmarking orders.predicate/jsonata-core.ingest: Analyzing
+orders.predicate/jsonata-core.ingest
+                        time:   [478.97 µs 498.78 µs 518.86 µs]
+Benchmarking orders.predicate/jsonata-core.serialise
+Benchmarking orders.predicate/jsonata-core.serialise: Warming up for 500.00 ms
+Benchmarking orders.predicate/jsonata-core.serialise: Collecting 30 samples in estimated 2.0017 s (369k iterations)
+Benchmarking orders.predicate/jsonata-core.serialise: Analyzing
+orders.predicate/jsonata-core.serialise
+                        time:   [5.1956 µs 5.3811 µs 5.5862 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  2 (6.67%) high mild
+Benchmarking orders.predicate/jsonata-core.compile
+Benchmarking orders.predicate/jsonata-core.compile: Warming up for 500.00 ms
+Benchmarking orders.predicate/jsonata-core.compile: Collecting 30 samples in estimated 2.0012 s (521k iterations)
+Benchmarking orders.predicate/jsonata-core.compile: Analyzing
+orders.predicate/jsonata-core.compile
+                        time:   [3.7921 µs 3.9779 µs 4.1799 µs]
+Benchmarking orders.predicate/jsonata.eval
+Benchmarking orders.predicate/jsonata.eval: Warming up for 500.00 ms
+Benchmarking orders.predicate/jsonata.eval: Collecting 30 samples in estimated 2.1427 s (3255 iterations)
+Benchmarking orders.predicate/jsonata.eval: Analyzing
+orders.predicate/jsonata.eval
+                        time:   [507.55 µs 541.41 µs 577.32 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  2 (6.67%) high mild
+Benchmarking orders.predicate/jsonata.e2e
+Benchmarking orders.predicate/jsonata.e2e: Warming up for 500.00 ms
+Benchmarking orders.predicate/jsonata.e2e: Collecting 30 samples in estimated 3.4917 s (930 iterations)
+Benchmarking orders.predicate/jsonata.e2e: Analyzing
+orders.predicate/jsonata.e2e
+                        time:   [3.6141 ms 3.7132 ms 3.8175 ms]
+Benchmarking orders.predicate/jsonata.compile
+Benchmarking orders.predicate/jsonata.compile: Warming up for 500.00 ms
+Benchmarking orders.predicate/jsonata.compile: Collecting 30 samples in estimated 2.0006 s (438k iterations)
+Benchmarking orders.predicate/jsonata.compile: Analyzing
+orders.predicate/jsonata.compile
+                        time:   [3.7157 µs 3.8821 µs 4.0582 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  2 (6.67%) high mild
+
+Benchmarking orders.aggregate/jsonata2rust.eval.doc
+Benchmarking orders.aggregate/jsonata2rust.eval.doc: Warming up for 500.00 ms
+Benchmarking orders.aggregate/jsonata2rust.eval.doc: Collecting 30 samples in estimated 2.0080 s (69k iterations)
+Benchmarking orders.aggregate/jsonata2rust.eval.doc: Analyzing
+orders.aggregate/jsonata2rust.eval.doc
+                        time:   [27.857 µs 28.692 µs 29.518 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking orders.aggregate/jsonata2rust.eval.serde
+Benchmarking orders.aggregate/jsonata2rust.eval.serde: Warming up for 500.00 ms
+Benchmarking orders.aggregate/jsonata2rust.eval.serde: Collecting 30 samples in estimated 2.0038 s (28k iterations)
+Benchmarking orders.aggregate/jsonata2rust.eval.serde: Analyzing
+orders.aggregate/jsonata2rust.eval.serde
+                        time:   [69.711 µs 72.127 µs 74.544 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking orders.aggregate/jsonata2rust.e2e.doc
+Benchmarking orders.aggregate/jsonata2rust.e2e.doc: Warming up for 500.00 ms
+Benchmarking orders.aggregate/jsonata2rust.e2e.doc: Collecting 30 samples in estimated 2.0836 s (5580 iterations)
+Benchmarking orders.aggregate/jsonata2rust.e2e.doc: Analyzing
+orders.aggregate/jsonata2rust.e2e.doc
+                        time:   [365.35 µs 382.60 µs 402.21 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking orders.aggregate/jsonata2rust.e2e.serde
+Benchmarking orders.aggregate/jsonata2rust.e2e.serde: Warming up for 500.00 ms
+Benchmarking orders.aggregate/jsonata2rust.e2e.serde: Collecting 30 samples in estimated 2.1210 s (4650 iterations)
+Benchmarking orders.aggregate/jsonata2rust.e2e.serde: Analyzing
+orders.aggregate/jsonata2rust.e2e.serde
+                        time:   [430.66 µs 445.69 µs 462.43 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high severe
+Benchmarking orders.aggregate/jsonata2rust.ingest
+Benchmarking orders.aggregate/jsonata2rust.ingest: Warming up for 500.00 ms
+Benchmarking orders.aggregate/jsonata2rust.ingest: Collecting 30 samples in estimated 2.0372 s (6975 iterations)
+Benchmarking orders.aggregate/jsonata2rust.ingest: Analyzing
+orders.aggregate/jsonata2rust.ingest
+                        time:   [275.24 µs 287.55 µs 301.31 µs]
+Found 3 outliers among 30 measurements (10.00%)
+  1 (3.33%) high mild
+  2 (6.67%) high severe
+Benchmarking orders.aggregate/jsonata2rust.serialise
+Benchmarking orders.aggregate/jsonata2rust.serialise: Warming up for 500.00 ms
+Benchmarking orders.aggregate/jsonata2rust.serialise: Collecting 30 samples in estimated 2.0000 s (28M iterations)
+Benchmarking orders.aggregate/jsonata2rust.serialise: Analyzing
+orders.aggregate/jsonata2rust.serialise
+                        time:   [70.204 ns 72.447 ns 74.606 ns]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking orders.aggregate/jsonata2rust.compile
+Benchmarking orders.aggregate/jsonata2rust.compile: Warming up for 500.00 ms
+Benchmarking orders.aggregate/jsonata2rust.compile: Collecting 30 samples in estimated 2.0077 s (115k iterations)
+Benchmarking orders.aggregate/jsonata2rust.compile: Analyzing
+orders.aggregate/jsonata2rust.compile
+                        time:   [16.489 µs 17.026 µs 17.573 µs]
+Found 3 outliers among 30 measurements (10.00%)
+  3 (10.00%) high mild
+Benchmarking orders.aggregate/jsonata-core.eval
+Benchmarking orders.aggregate/jsonata-core.eval: Warming up for 500.00 ms
+Benchmarking orders.aggregate/jsonata-core.eval: Collecting 30 samples in estimated 2.0663 s (6975 iterations)
+Benchmarking orders.aggregate/jsonata-core.eval: Analyzing
+orders.aggregate/jsonata-core.eval
+                        time:   [269.85 µs 287.26 µs 305.42 µs]
+Benchmarking orders.aggregate/jsonata-core.e2e
+Benchmarking orders.aggregate/jsonata-core.e2e: Warming up for 500.00 ms
+Benchmarking orders.aggregate/jsonata-core.e2e: Collecting 30 samples in estimated 2.0370 s (2790 iterations)
+Benchmarking orders.aggregate/jsonata-core.e2e: Analyzing
+orders.aggregate/jsonata-core.e2e
+                        time:   [731.91 µs 747.79 µs 762.32 µs]
+Benchmarking orders.aggregate/jsonata-core.ingest
+Benchmarking orders.aggregate/jsonata-core.ingest: Warming up for 500.00 ms
+Benchmarking orders.aggregate/jsonata-core.ingest: Collecting 30 samples in estimated 2.0122 s (3720 iterations)
+Benchmarking orders.aggregate/jsonata-core.ingest: Analyzing
+orders.aggregate/jsonata-core.ingest
+                        time:   [472.91 µs 499.36 µs 529.49 µs]
+Benchmarking orders.aggregate/jsonata-core.serialise
+Benchmarking orders.aggregate/jsonata-core.serialise: Warming up for 500.00 ms
+Benchmarking orders.aggregate/jsonata-core.serialise: Collecting 30 samples in estimated 2.0000 s (36M iterations)
+Benchmarking orders.aggregate/jsonata-core.serialise: Analyzing
+orders.aggregate/jsonata-core.serialise
+                        time:   [51.867 ns 54.046 ns 56.676 ns]
+Found 4 outliers among 30 measurements (13.33%)
+  2 (6.67%) high mild
+  2 (6.67%) high severe
+Benchmarking orders.aggregate/jsonata-core.compile
+Benchmarking orders.aggregate/jsonata-core.compile: Warming up for 500.00 ms
+Benchmarking orders.aggregate/jsonata-core.compile: Collecting 30 samples in estimated 2.0004 s (253k iterations)
+Benchmarking orders.aggregate/jsonata-core.compile: Analyzing
+orders.aggregate/jsonata-core.compile
+                        time:   [7.2184 µs 7.5611 µs 7.9777 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking orders.aggregate/jsonata.eval
+Benchmarking orders.aggregate/jsonata.eval: Warming up for 500.00 ms
+Benchmarking orders.aggregate/jsonata.eval: Collecting 30 samples in estimated 2.2971 s (2325 iterations)
+Benchmarking orders.aggregate/jsonata.eval: Analyzing
+orders.aggregate/jsonata.eval
+                        time:   [763.83 µs 793.14 µs 821.77 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking orders.aggregate/jsonata.e2e
+Benchmarking orders.aggregate/jsonata.e2e: Warming up for 500.00 ms
+Benchmarking orders.aggregate/jsonata.e2e: Collecting 30 samples in estimated 3.7912 s (930 iterations)
+Benchmarking orders.aggregate/jsonata.e2e: Analyzing
+orders.aggregate/jsonata.e2e
+                        time:   [3.6473 ms 3.7690 ms 3.9047 ms]
+Found 2 outliers among 30 measurements (6.67%)
+  2 (6.67%) high mild
+Benchmarking orders.aggregate/jsonata.compile
+Benchmarking orders.aggregate/jsonata.compile: Warming up for 500.00 ms
+Benchmarking orders.aggregate/jsonata.compile: Collecting 30 samples in estimated 2.0011 s (691k iterations)
+Benchmarking orders.aggregate/jsonata.compile: Analyzing
+orders.aggregate/jsonata.compile
+                        time:   [2.4908 µs 2.5533 µs 2.6270 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+
+EXCLUDED jsonata / orders/map-filter: error: T1006 @ 0: Attempted to invoke a non-function
+Benchmarking orders.map-filter/jsonata2rust.eval.doc
+Benchmarking orders.map-filter/jsonata2rust.eval.doc: Warming up for 500.00 ms
+Benchmarking orders.map-filter/jsonata2rust.eval.doc: Collecting 30 samples in estimated 2.0062 s (55k iterations)
+Benchmarking orders.map-filter/jsonata2rust.eval.doc: Analyzing
+orders.map-filter/jsonata2rust.eval.doc
+                        time:   [31.840 µs 33.454 µs 35.180 µs]
+Found 4 outliers among 30 measurements (13.33%)
+  3 (10.00%) high mild
+  1 (3.33%) high severe
+Benchmarking orders.map-filter/jsonata2rust.eval.serde
+Benchmarking orders.map-filter/jsonata2rust.eval.serde: Warming up for 500.00 ms
+Benchmarking orders.map-filter/jsonata2rust.eval.serde: Collecting 30 samples in estimated 2.0149 s (33k iterations)
+Benchmarking orders.map-filter/jsonata2rust.eval.serde: Analyzing
+orders.map-filter/jsonata2rust.eval.serde
+                        time:   [59.268 µs 62.086 µs 64.801 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking orders.map-filter/jsonata2rust.e2e.doc
+Benchmarking orders.map-filter/jsonata2rust.e2e.doc: Warming up for 500.00 ms
+Benchmarking orders.map-filter/jsonata2rust.e2e.doc: Collecting 30 samples in estimated 2.0997 s (4185 iterations)
+Benchmarking orders.map-filter/jsonata2rust.e2e.doc: Analyzing
+orders.map-filter/jsonata2rust.e2e.doc
+                        time:   [455.01 µs 479.44 µs 509.49 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking orders.map-filter/jsonata2rust.e2e.serde
+Benchmarking orders.map-filter/jsonata2rust.e2e.serde: Warming up for 500.00 ms
+Benchmarking orders.map-filter/jsonata2rust.e2e.serde: Collecting 30 samples in estimated 2.0132 s (4650 iterations)
+Benchmarking orders.map-filter/jsonata2rust.e2e.serde: Analyzing
+orders.map-filter/jsonata2rust.e2e.serde
+                        time:   [440.76 µs 474.84 µs 510.81 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high severe
+Benchmarking orders.map-filter/jsonata2rust.ingest
+Benchmarking orders.map-filter/jsonata2rust.ingest: Warming up for 500.00 ms
+Benchmarking orders.map-filter/jsonata2rust.ingest: Collecting 30 samples in estimated 2.0156 s (4185 iterations)
+Benchmarking orders.map-filter/jsonata2rust.ingest: Analyzing
+orders.map-filter/jsonata2rust.ingest
+                        time:   [413.40 µs 429.13 µs 445.19 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking orders.map-filter/jsonata2rust.serialise
+Benchmarking orders.map-filter/jsonata2rust.serialise: Warming up for 500.00 ms
+Benchmarking orders.map-filter/jsonata2rust.serialise: Collecting 30 samples in estimated 2.0004 s (427k iterations)
+Benchmarking orders.map-filter/jsonata2rust.serialise: Analyzing
+orders.map-filter/jsonata2rust.serialise
+                        time:   [4.8122 µs 4.9695 µs 5.1397 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking orders.map-filter/jsonata2rust.compile
+Benchmarking orders.map-filter/jsonata2rust.compile: Warming up for 500.00 ms
+Benchmarking orders.map-filter/jsonata2rust.compile: Collecting 30 samples in estimated 2.0069 s (101k iterations)
+Benchmarking orders.map-filter/jsonata2rust.compile: Analyzing
+orders.map-filter/jsonata2rust.compile
+                        time:   [18.130 µs 18.933 µs 19.753 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking orders.map-filter/jsonata-core.eval
+Benchmarking orders.map-filter/jsonata-core.eval: Warming up for 500.00 ms
+Benchmarking orders.map-filter/jsonata-core.eval: Collecting 30 samples in estimated 2.2486 s (4185 iterations)
+Benchmarking orders.map-filter/jsonata-core.eval: Analyzing
+orders.map-filter/jsonata-core.eval
+                        time:   [547.84 µs 568.75 µs 588.85 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking orders.map-filter/jsonata-core.e2e
+Benchmarking orders.map-filter/jsonata-core.e2e: Warming up for 500.00 ms
+Benchmarking orders.map-filter/jsonata-core.e2e: Collecting 30 samples in estimated 2.0553 s (1860 iterations)
+Benchmarking orders.map-filter/jsonata-core.e2e: Analyzing
+orders.map-filter/jsonata-core.e2e
+                        time:   [1.1328 ms 1.1769 ms 1.2377 ms]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking orders.map-filter/jsonata-core.ingest
+Benchmarking orders.map-filter/jsonata-core.ingest: Warming up for 500.00 ms
+Benchmarking orders.map-filter/jsonata-core.ingest: Collecting 30 samples in estimated 2.0593 s (3720 iterations)
+Benchmarking orders.map-filter/jsonata-core.ingest: Analyzing
+orders.map-filter/jsonata-core.ingest
+                        time:   [653.36 µs 700.28 µs 747.22 µs]
+Benchmarking orders.map-filter/jsonata-core.serialise
+Benchmarking orders.map-filter/jsonata-core.serialise: Warming up for 500.00 ms
+Benchmarking orders.map-filter/jsonata-core.serialise: Collecting 30 samples in estimated 2.0004 s (1.0M iterations)
+Benchmarking orders.map-filter/jsonata-core.serialise: Analyzing
+orders.map-filter/jsonata-core.serialise
+                        time:   [1.8894 µs 1.9655 µs 2.0437 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high severe
+Benchmarking orders.map-filter/jsonata-core.compile
+Benchmarking orders.map-filter/jsonata-core.compile: Warming up for 500.00 ms
+Benchmarking orders.map-filter/jsonata-core.compile: Collecting 30 samples in estimated 2.0018 s (219k iterations)
+Benchmarking orders.map-filter/jsonata-core.compile: Analyzing
+orders.map-filter/jsonata-core.compile
+                        time:   [8.6609 µs 9.1632 µs 9.6367 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+
+EXCLUDED jsonata / orders/sort: panic: not implemented: Sorts not yet implemented
+Benchmarking orders.sort/jsonata2rust.eval.doc
+Benchmarking orders.sort/jsonata2rust.eval.doc: Warming up for 500.00 ms
+Benchmarking orders.sort/jsonata2rust.eval.doc: Collecting 30 samples in estimated 2.0077 s (34k iterations)
+Benchmarking orders.sort/jsonata2rust.eval.doc: Analyzing
+orders.sort/jsonata2rust.eval.doc
+                        time:   [59.528 µs 60.744 µs 62.294 µs]
+Found 5 outliers among 30 measurements (16.67%)
+  2 (6.67%) high mild
+  3 (10.00%) high severe
+Benchmarking orders.sort/jsonata2rust.eval.serde
+Benchmarking orders.sort/jsonata2rust.eval.serde: Warming up for 500.00 ms
+Benchmarking orders.sort/jsonata2rust.eval.serde: Collecting 30 samples in estimated 2.0089 s (21k iterations)
+Benchmarking orders.sort/jsonata2rust.eval.serde: Analyzing
+orders.sort/jsonata2rust.eval.serde
+                        time:   [88.951 µs 93.307 µs 97.974 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  2 (6.67%) high mild
+Benchmarking orders.sort/jsonata2rust.e2e.doc
+Benchmarking orders.sort/jsonata2rust.e2e.doc: Warming up for 500.00 ms
+Benchmarking orders.sort/jsonata2rust.e2e.doc: Collecting 30 samples in estimated 2.0228 s (3720 iterations)
+Benchmarking orders.sort/jsonata2rust.e2e.doc: Analyzing
+orders.sort/jsonata2rust.e2e.doc
+                        time:   [514.87 µs 545.04 µs 573.74 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  2 (6.67%) high mild
+Benchmarking orders.sort/jsonata2rust.e2e.serde
+Benchmarking orders.sort/jsonata2rust.e2e.serde: Warming up for 500.00 ms
+Benchmarking orders.sort/jsonata2rust.e2e.serde: Collecting 30 samples in estimated 2.0037 s (3720 iterations)
+Benchmarking orders.sort/jsonata2rust.e2e.serde: Analyzing
+orders.sort/jsonata2rust.e2e.serde
+                        time:   [447.87 µs 469.26 µs 489.16 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking orders.sort/jsonata2rust.ingest
+Benchmarking orders.sort/jsonata2rust.ingest: Warming up for 500.00 ms
+Benchmarking orders.sort/jsonata2rust.ingest: Collecting 30 samples in estimated 2.0189 s (4650 iterations)
+Benchmarking orders.sort/jsonata2rust.ingest: Analyzing
+orders.sort/jsonata2rust.ingest
+                        time:   [417.09 µs 431.42 µs 446.50 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  2 (6.67%) high severe
+Benchmarking orders.sort/jsonata2rust.serialise
+Benchmarking orders.sort/jsonata2rust.serialise: Warming up for 500.00 ms
+Benchmarking orders.sort/jsonata2rust.serialise: Collecting 30 samples in estimated 2.0000 s (39M iterations)
+Benchmarking orders.sort/jsonata2rust.serialise: Analyzing
+orders.sort/jsonata2rust.serialise
+                        time:   [47.764 ns 51.493 ns 55.853 ns]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking orders.sort/jsonata2rust.compile
+Benchmarking orders.sort/jsonata2rust.compile: Warming up for 500.00 ms
+Benchmarking orders.sort/jsonata2rust.compile: Collecting 30 samples in estimated 2.0029 s (137k iterations)
+Benchmarking orders.sort/jsonata2rust.compile: Analyzing
+orders.sort/jsonata2rust.compile
+                        time:   [14.732 µs 16.211 µs 17.542 µs]
+Found 7 outliers among 30 measurements (23.33%)
+  4 (13.33%) low severe
+  1 (3.33%) low mild
+  2 (6.67%) high mild
+Benchmarking orders.sort/jsonata-core.eval
+Benchmarking orders.sort/jsonata-core.eval: Warming up for 500.00 ms
+Benchmarking orders.sort/jsonata-core.eval: Collecting 30 samples in estimated 2.2388 s (4185 iterations)
+Benchmarking orders.sort/jsonata-core.eval: Analyzing
+orders.sort/jsonata-core.eval
+                        time:   [516.45 µs 548.68 µs 582.94 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  2 (6.67%) high mild
+Benchmarking orders.sort/jsonata-core.e2e
+Benchmarking orders.sort/jsonata-core.e2e: Warming up for 500.00 ms
+Benchmarking orders.sort/jsonata-core.e2e: Collecting 30 samples in estimated 2.4160 s (1860 iterations)
+Benchmarking orders.sort/jsonata-core.e2e: Analyzing
+orders.sort/jsonata-core.e2e
+                        time:   [1.0642 ms 1.1250 ms 1.1832 ms]
+Benchmarking orders.sort/jsonata-core.ingest
+Benchmarking orders.sort/jsonata-core.ingest: Warming up for 500.00 ms
+Benchmarking orders.sort/jsonata-core.ingest: Collecting 30 samples in estimated 2.0736 s (3720 iterations)
+Benchmarking orders.sort/jsonata-core.ingest: Analyzing
+orders.sort/jsonata-core.ingest
+                        time:   [530.11 µs 547.29 µs 566.19 µs]
+Found 3 outliers among 30 measurements (10.00%)
+  3 (10.00%) high mild
+Benchmarking orders.sort/jsonata-core.serialise
+Benchmarking orders.sort/jsonata-core.serialise: Warming up for 500.00 ms
+Benchmarking orders.sort/jsonata-core.serialise: Collecting 30 samples in estimated 2.0000 s (42M iterations)
+Benchmarking orders.sort/jsonata-core.serialise: Analyzing
+orders.sort/jsonata-core.serialise
+                        time:   [47.325 ns 48.746 ns 50.365 ns]
+Found 3 outliers among 30 measurements (10.00%)
+  1 (3.33%) high mild
+  2 (6.67%) high severe
+Benchmarking orders.sort/jsonata-core.compile
+Benchmarking orders.sort/jsonata-core.compile: Warming up for 500.00 ms
+Benchmarking orders.sort/jsonata-core.compile: Collecting 30 samples in estimated 2.0019 s (448k iterations)
+Benchmarking orders.sort/jsonata-core.compile: Analyzing
+orders.sort/jsonata-core.compile
+                        time:   [4.4276 µs 4.6370 µs 4.8147 µs]
+
+metadata: <repo>\benches\results\2026-11-16-q2\comparison_meta.json
+excluded: 2

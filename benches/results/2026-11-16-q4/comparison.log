@@ -1,0 +1,402 @@
+﻿cargo :     Finished `bench` profile [optimized + debuginfo] target(s) in 0.26s
+At <repo>\scripts\run_baselines.ps1:80 char:3
++   cargo bench --bench comparison @feat 2>&1 | Tee-Object (Join-Path $ ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (    Finished `b...get(s) in 0.26s:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+     Running benches\comparison\main.rs (target\release\deps\comparison-18f3b95a16f97d03.exe)
+Gnuplot not found, using plotters backend
+== jsonata2rust comparison benchmark ==
+rustc: rustc 1.97.1 (8bab26f4f 2026-07-14)
+crates: jsonata 0.0.0 (johanventer/jsonata-rust), jsonata-core 2.2.14, criterion 0.8.2, jsonata2rust (feature ours)
+os/arch: windows/x86_64
+cases: 4   subjects: jsonata2rust, jsonata-core, jsonata
+EXCLUDED jsonata / string/build: error: T1006 @ 6: Attempted to invoke a non-function
+Benchmarking string.build/jsonata2rust.eval.doc
+Benchmarking string.build/jsonata2rust.eval.doc: Warming up for 500.00 ms
+Benchmarking string.build/jsonata2rust.eval.doc: Collecting 30 samples in estimated 2.0140 s (15k iterations)
+Benchmarking string.build/jsonata2rust.eval.doc: Analyzing
+string.build/jsonata2rust.eval.doc
+                        time:   [133.49 µs 133.86 µs 134.40 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) low mild
+  1 (3.33%) high severe
+Benchmarking string.build/jsonata2rust.eval.serde
+Benchmarking string.build/jsonata2rust.eval.serde: Warming up for 500.00 ms
+Benchmarking string.build/jsonata2rust.eval.serde: Collecting 30 samples in estimated 2.0875 s (8835 iterations)
+Benchmarking string.build/jsonata2rust.eval.serde: Analyzing
+string.build/jsonata2rust.eval.serde
+                        time:   [241.62 µs 251.69 µs 261.37 µs]
+Benchmarking string.build/jsonata2rust.e2e.doc
+Benchmarking string.build/jsonata2rust.e2e.doc: Warming up for 500.00 ms
+Benchmarking string.build/jsonata2rust.e2e.doc: Collecting 30 samples in estimated 2.3288 s (2325 iterations)
+Benchmarking string.build/jsonata2rust.e2e.doc: Analyzing
+string.build/jsonata2rust.e2e.doc
+                        time:   [958.48 µs 983.74 µs 1.0108 ms]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking string.build/jsonata2rust.e2e.serde
+Benchmarking string.build/jsonata2rust.e2e.serde: Warming up for 500.00 ms
+Benchmarking string.build/jsonata2rust.e2e.serde: Collecting 30 samples in estimated 2.9504 s (930 iterations)
+Benchmarking string.build/jsonata2rust.e2e.serde: Analyzing
+string.build/jsonata2rust.e2e.serde
+                        time:   [2.9672 ms 3.0322 ms 3.1119 ms]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking string.build/jsonata2rust.ingest
+Benchmarking string.build/jsonata2rust.ingest: Warming up for 500.00 ms
+Benchmarking string.build/jsonata2rust.ingest: Collecting 30 samples in estimated 2.2610 s (2790 iterations)
+Benchmarking string.build/jsonata2rust.ingest: Analyzing
+string.build/jsonata2rust.ingest
+                        time:   [778.07 µs 803.25 µs 833.12 µs]
+Found 3 outliers among 30 measurements (10.00%)
+  3 (10.00%) high mild
+Benchmarking string.build/jsonata2rust.serialise
+Benchmarking string.build/jsonata2rust.serialise: Warming up for 500.00 ms
+Benchmarking string.build/jsonata2rust.serialise: Collecting 30 samples in estimated 2.0009 s (448k iterations)
+Benchmarking string.build/jsonata2rust.serialise: Analyzing
+string.build/jsonata2rust.serialise
+                        time:   [4.1190 µs 4.2201 µs 4.3357 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking string.build/jsonata2rust.compile
+Benchmarking string.build/jsonata2rust.compile: Warming up for 500.00 ms
+Benchmarking string.build/jsonata2rust.compile: Collecting 30 samples in estimated 2.0107 s (70k iterations)
+Benchmarking string.build/jsonata2rust.compile: Analyzing
+string.build/jsonata2rust.compile
+                        time:   [27.996 µs 28.539 µs 29.175 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  2 (6.67%) high mild
+Benchmarking string.build/jsonata-core.eval
+Benchmarking string.build/jsonata-core.eval: Warming up for 500.00 ms
+Benchmarking string.build/jsonata-core.eval: Collecting 30 samples in estimated 2.8972 s (1395 iterations)
+Benchmarking string.build/jsonata-core.eval: Analyzing
+string.build/jsonata-core.eval
+                        time:   [1.8626 ms 1.9048 ms 1.9575 ms]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking string.build/jsonata-core.e2e
+Benchmarking string.build/jsonata-core.e2e: Warming up for 500.00 ms
+
+Warning: Unable to complete 30 samples in 2.0s. You may wish to increase target time to 2.2s, enable flat sampling, or 
+reduce sample count to 20.
+Benchmarking string.build/jsonata-core.e2e: Collecting 30 samples in estimated 2.1608 s (465 iterations)
+Benchmarking string.build/jsonata-core.e2e: Analyzing
+string.build/jsonata-core.e2e
+                        time:   [4.4405 ms 4.5809 ms 4.7250 ms]
+Benchmarking string.build/jsonata-core.ingest
+Benchmarking string.build/jsonata-core.ingest: Warming up for 500.00 ms
+Benchmarking string.build/jsonata-core.ingest: Collecting 30 samples in estimated 2.3436 s (930 iterations)
+Benchmarking string.build/jsonata-core.ingest: Analyzing
+string.build/jsonata-core.ingest
+                        time:   [2.5237 ms 2.6436 ms 2.7914 ms]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking string.build/jsonata-core.serialise
+Benchmarking string.build/jsonata-core.serialise: Warming up for 500.00 ms
+Benchmarking string.build/jsonata-core.serialise: Collecting 30 samples in estimated 2.0011 s (631k iterations)
+Benchmarking string.build/jsonata-core.serialise: Analyzing
+string.build/jsonata-core.serialise
+                        time:   [3.1407 µs 3.2518 µs 3.3790 µs]
+Found 4 outliers among 30 measurements (13.33%)
+  2 (6.67%) high mild
+  2 (6.67%) high severe
+Benchmarking string.build/jsonata-core.compile
+Benchmarking string.build/jsonata-core.compile: Warming up for 500.00 ms
+Benchmarking string.build/jsonata-core.compile: Collecting 30 samples in estimated 2.0020 s (254k iterations)
+Benchmarking string.build/jsonata-core.compile: Analyzing
+string.build/jsonata-core.compile
+                        time:   [7.6851 µs 7.8782 µs 8.0714 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+
+EXCLUDED jsonata / string/split: error: T1006 @ 5: Attempted to invoke a non-function
+Benchmarking string.split/jsonata2rust.eval.doc
+Benchmarking string.split/jsonata2rust.eval.doc: Warming up for 500.00 ms
+Benchmarking string.split/jsonata2rust.eval.doc: Collecting 30 samples in estimated 2.3234 s (3255 iterations)
+Benchmarking string.split/jsonata2rust.eval.doc: Analyzing
+string.split/jsonata2rust.eval.doc
+                        time:   [699.44 µs 724.43 µs 751.03 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking string.split/jsonata2rust.eval.serde
+Benchmarking string.split/jsonata2rust.eval.serde: Warming up for 500.00 ms
+Benchmarking string.split/jsonata2rust.eval.serde: Collecting 30 samples in estimated 2.1697 s (2790 iterations)
+Benchmarking string.split/jsonata2rust.eval.serde: Analyzing
+string.split/jsonata2rust.eval.serde
+                        time:   [765.37 µs 798.62 µs 829.49 µs]
+Benchmarking string.split/jsonata2rust.e2e.doc
+Benchmarking string.split/jsonata2rust.e2e.doc: Warming up for 500.00 ms
+Benchmarking string.split/jsonata2rust.e2e.doc: Collecting 30 samples in estimated 2.2448 s (1395 iterations)
+Benchmarking string.split/jsonata2rust.e2e.doc: Analyzing
+string.split/jsonata2rust.e2e.doc
+                        time:   [1.4932 ms 1.5532 ms 1.6317 ms]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking string.split/jsonata2rust.e2e.serde
+Benchmarking string.split/jsonata2rust.e2e.serde: Warming up for 500.00 ms
+Benchmarking string.split/jsonata2rust.e2e.serde: Collecting 30 samples in estimated 3.4448 s (930 iterations)
+Benchmarking string.split/jsonata2rust.e2e.serde: Analyzing
+string.split/jsonata2rust.e2e.serde
+                        time:   [3.5505 ms 3.7533 ms 3.9828 ms]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking string.split/jsonata2rust.ingest
+Benchmarking string.split/jsonata2rust.ingest: Warming up for 500.00 ms
+Benchmarking string.split/jsonata2rust.ingest: Collecting 30 samples in estimated 2.3355 s (2790 iterations)
+Benchmarking string.split/jsonata2rust.ingest: Analyzing
+string.split/jsonata2rust.ingest
+                        time:   [790.17 µs 821.73 µs 852.67 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking string.split/jsonata2rust.serialise
+Benchmarking string.split/jsonata2rust.serialise: Warming up for 500.00 ms
+Benchmarking string.split/jsonata2rust.serialise: Collecting 30 samples in estimated 2.0000 s (28M iterations)
+Benchmarking string.split/jsonata2rust.serialise: Analyzing
+string.split/jsonata2rust.serialise
+                        time:   [69.528 ns 72.699 ns 76.004 ns]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking string.split/jsonata2rust.compile
+Benchmarking string.split/jsonata2rust.compile: Warming up for 500.00 ms
+Benchmarking string.split/jsonata2rust.compile: Collecting 30 samples in estimated 2.0079 s (111k iterations)
+Benchmarking string.split/jsonata2rust.compile: Analyzing
+string.split/jsonata2rust.compile
+                        time:   [17.053 µs 17.643 µs 18.329 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking string.split/jsonata-core.eval
+Benchmarking string.split/jsonata-core.eval: Warming up for 500.00 ms
+
+Warning: Unable to complete 30 samples in 2.0s. You may wish to increase target time to 3.3s, enable flat sampling, or 
+reduce sample count to 10.
+Benchmarking string.split/jsonata-core.eval: Collecting 30 samples in estimated 3.3230 s (465 iterations)
+Benchmarking string.split/jsonata-core.eval: Analyzing
+string.split/jsonata-core.eval
+                        time:   [6.9975 ms 7.2548 ms 7.5409 ms]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking string.split/jsonata-core.e2e
+Benchmarking string.split/jsonata-core.e2e: Warming up for 500.00 ms
+Benchmarking string.split/jsonata-core.e2e: Collecting 30 samples in estimated 2.0817 s (210 iterations)
+Benchmarking string.split/jsonata-core.e2e: Analyzing
+string.split/jsonata-core.e2e
+                        time:   [9.3674 ms 9.7226 ms 10.113 ms]
+Benchmarking string.split/jsonata-core.ingest
+Benchmarking string.split/jsonata-core.ingest: Warming up for 500.00 ms
+Benchmarking string.split/jsonata-core.ingest: Collecting 30 samples in estimated 2.3550 s (930 iterations)
+Benchmarking string.split/jsonata-core.ingest: Analyzing
+string.split/jsonata-core.ingest
+                        time:   [2.5152 ms 2.5950 ms 2.6749 ms]
+Found 3 outliers among 30 measurements (10.00%)
+  2 (6.67%) high mild
+  1 (3.33%) high severe
+Benchmarking string.split/jsonata-core.serialise
+Benchmarking string.split/jsonata-core.serialise: Warming up for 500.00 ms
+Benchmarking string.split/jsonata-core.serialise: Collecting 30 samples in estimated 2.0000 s (32M iterations)
+Benchmarking string.split/jsonata-core.serialise: Analyzing
+string.split/jsonata-core.serialise
+                        time:   [53.676 ns 57.009 ns 60.764 ns]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking string.split/jsonata-core.compile
+Benchmarking string.split/jsonata-core.compile: Warming up for 500.00 ms
+Benchmarking string.split/jsonata-core.compile: Collecting 30 samples in estimated 2.0022 s (414k iterations)
+Benchmarking string.split/jsonata-core.compile: Analyzing
+string.split/jsonata-core.compile
+                        time:   [4.7334 µs 5.0089 µs 5.3307 µs]
+
+EXCLUDED jsonata / string/contains: error: T1006 @ 13: Attempted to invoke a non-function
+Benchmarking string.contains/jsonata2rust.eval.doc
+Benchmarking string.contains/jsonata2rust.eval.doc: Warming up for 500.00 ms
+Benchmarking string.contains/jsonata2rust.eval.doc: Collecting 30 samples in estimated 2.0590 s (14k iterations)
+Benchmarking string.contains/jsonata2rust.eval.doc: Analyzing
+string.contains/jsonata2rust.eval.doc
+                        time:   [140.76 µs 147.46 µs 155.26 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  2 (6.67%) high mild
+Benchmarking string.contains/jsonata2rust.eval.serde
+Benchmarking string.contains/jsonata2rust.eval.serde: Warming up for 500.00 ms
+Benchmarking string.contains/jsonata2rust.eval.serde: Collecting 30 samples in estimated 2.0620 s (8370 iterations)
+Benchmarking string.contains/jsonata2rust.eval.serde: Analyzing
+string.contains/jsonata2rust.eval.serde
+                        time:   [242.22 µs 251.99 µs 262.67 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking string.contains/jsonata2rust.e2e.doc
+Benchmarking string.contains/jsonata2rust.e2e.doc: Warming up for 500.00 ms
+Benchmarking string.contains/jsonata2rust.e2e.doc: Collecting 30 samples in estimated 2.3243 s (2325 iterations)
+Benchmarking string.contains/jsonata2rust.e2e.doc: Analyzing
+string.contains/jsonata2rust.e2e.doc
+                        time:   [942.52 µs 986.29 µs 1.0294 ms]
+Benchmarking string.contains/jsonata2rust.e2e.serde
+Benchmarking string.contains/jsonata2rust.e2e.serde: Warming up for 500.00 ms
+Benchmarking string.contains/jsonata2rust.e2e.serde: Collecting 30 samples in estimated 3.0453 s (930 iterations)
+Benchmarking string.contains/jsonata2rust.e2e.serde: Analyzing
+string.contains/jsonata2rust.e2e.serde
+                        time:   [2.9039 ms 2.9821 ms 3.0621 ms]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking string.contains/jsonata2rust.ingest
+Benchmarking string.contains/jsonata2rust.ingest: Warming up for 500.00 ms
+Benchmarking string.contains/jsonata2rust.ingest: Collecting 30 samples in estimated 2.2637 s (2790 iterations)
+Benchmarking string.contains/jsonata2rust.ingest: Analyzing
+string.contains/jsonata2rust.ingest
+                        time:   [794.97 µs 820.04 µs 846.51 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking string.contains/jsonata2rust.serialise
+Benchmarking string.contains/jsonata2rust.serialise: Warming up for 500.00 ms
+Benchmarking string.contains/jsonata2rust.serialise: Collecting 30 samples in estimated 2.0000 s (31M iterations)
+Benchmarking string.contains/jsonata2rust.serialise: Analyzing
+string.contains/jsonata2rust.serialise
+                        time:   [66.632 ns 68.987 ns 72.280 ns]
+Found 3 outliers among 30 measurements (10.00%)
+  3 (10.00%) high mild
+Benchmarking string.contains/jsonata2rust.compile
+Benchmarking string.contains/jsonata2rust.compile: Warming up for 500.00 ms
+Benchmarking string.contains/jsonata2rust.compile: Collecting 30 samples in estimated 2.0024 s (195k iterations)
+Benchmarking string.contains/jsonata2rust.compile: Analyzing
+string.contains/jsonata2rust.compile
+                        time:   [10.705 µs 11.176 µs 11.660 µs]
+Benchmarking string.contains/jsonata-core.eval
+Benchmarking string.contains/jsonata-core.eval: Warming up for 500.00 ms
+Benchmarking string.contains/jsonata-core.eval: Collecting 30 samples in estimated 2.0453 s (1860 iterations)
+Benchmarking string.contains/jsonata-core.eval: Analyzing
+string.contains/jsonata-core.eval
+                        time:   [1.0159 ms 1.0663 ms 1.1329 ms]
+Found 2 outliers among 30 measurements (6.67%)
+  2 (6.67%) high mild
+Benchmarking string.contains/jsonata-core.e2e
+Benchmarking string.contains/jsonata-core.e2e: Warming up for 500.00 ms
+Benchmarking string.contains/jsonata-core.e2e: Collecting 30 samples in estimated 3.3730 s (930 iterations)
+Benchmarking string.contains/jsonata-core.e2e: Analyzing
+string.contains/jsonata-core.e2e
+                        time:   [3.5705 ms 3.6498 ms 3.7209 ms]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high severe
+Benchmarking string.contains/jsonata-core.ingest
+Benchmarking string.contains/jsonata-core.ingest: Warming up for 500.00 ms
+Benchmarking string.contains/jsonata-core.ingest: Collecting 30 samples in estimated 2.3886 s (930 iterations)
+Benchmarking string.contains/jsonata-core.ingest: Analyzing
+string.contains/jsonata-core.ingest
+                        time:   [2.5116 ms 2.6004 ms 2.7004 ms]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high severe
+Benchmarking string.contains/jsonata-core.serialise
+Benchmarking string.contains/jsonata-core.serialise: Warming up for 500.00 ms
+Benchmarking string.contains/jsonata-core.serialise: Collecting 30 samples in estimated 2.0000 s (7.3M iterations)
+Benchmarking string.contains/jsonata-core.serialise: Analyzing
+string.contains/jsonata-core.serialise
+                        time:   [264.00 ns 279.08 ns 294.60 ns]
+Found 2 outliers among 30 measurements (6.67%)
+  2 (6.67%) high mild
+Benchmarking string.contains/jsonata-core.compile
+Benchmarking string.contains/jsonata-core.compile: Warming up for 500.00 ms
+Benchmarking string.contains/jsonata-core.compile: Collecting 30 samples in estimated 2.0014 s (638k iterations)
+Benchmarking string.contains/jsonata-core.compile: Analyzing
+string.contains/jsonata-core.compile
+                        time:   [3.0121 µs 3.1062 µs 3.2103 µs]
+
+EXCLUDED jsonata / string/length: error: T1006 @ 8: Attempted to invoke a non-function
+Benchmarking string.length/jsonata2rust.eval.doc
+Benchmarking string.length/jsonata2rust.eval.doc: Warming up for 500.00 ms
+Benchmarking string.length/jsonata2rust.eval.doc: Collecting 30 samples in estimated 2.0242 s (35k iterations)
+Benchmarking string.length/jsonata2rust.eval.doc: Analyzing
+string.length/jsonata2rust.eval.doc
+                        time:   [53.699 µs 55.237 µs 56.902 µs]
+Found 3 outliers among 30 measurements (10.00%)
+  2 (6.67%) high mild
+  1 (3.33%) high severe
+Benchmarking string.length/jsonata2rust.eval.serde
+Benchmarking string.length/jsonata2rust.eval.serde: Warming up for 500.00 ms
+Benchmarking string.length/jsonata2rust.eval.serde: Collecting 30 samples in estimated 2.0021 s (14k iterations)
+Benchmarking string.length/jsonata2rust.eval.serde: Analyzing
+string.length/jsonata2rust.eval.serde
+                        time:   [127.55 µs 131.19 µs 135.10 µs]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high severe
+Benchmarking string.length/jsonata2rust.e2e.doc
+Benchmarking string.length/jsonata2rust.e2e.doc: Warming up for 500.00 ms
+Benchmarking string.length/jsonata2rust.e2e.doc: Collecting 30 samples in estimated 2.0449 s (2325 iterations)
+Benchmarking string.length/jsonata2rust.e2e.doc: Analyzing
+string.length/jsonata2rust.e2e.doc
+                        time:   [854.21 µs 893.43 µs 939.23 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  2 (6.67%) high mild
+Benchmarking string.length/jsonata2rust.e2e.serde
+Benchmarking string.length/jsonata2rust.e2e.serde: Warming up for 500.00 ms
+Benchmarking string.length/jsonata2rust.e2e.serde: Collecting 30 samples in estimated 2.6786 s (930 iterations)
+Benchmarking string.length/jsonata2rust.e2e.serde: Analyzing
+string.length/jsonata2rust.e2e.serde
+                        time:   [2.9226 ms 3.0406 ms 3.1752 ms]
+Found 1 outliers among 30 measurements (3.33%)
+  1 (3.33%) high mild
+Benchmarking string.length/jsonata2rust.ingest
+Benchmarking string.length/jsonata2rust.ingest: Warming up for 500.00 ms
+Benchmarking string.length/jsonata2rust.ingest: Collecting 30 samples in estimated 2.3297 s (2790 iterations)
+Benchmarking string.length/jsonata2rust.ingest: Analyzing
+string.length/jsonata2rust.ingest
+                        time:   [844.82 µs 889.19 µs 936.35 µs]
+Benchmarking string.length/jsonata2rust.serialise
+Benchmarking string.length/jsonata2rust.serialise: Warming up for 500.00 ms
+Benchmarking string.length/jsonata2rust.serialise: Collecting 30 samples in estimated 2.0000 s (22M iterations)
+Benchmarking string.length/jsonata2rust.serialise: Analyzing
+string.length/jsonata2rust.serialise
+                        time:   [74.208 ns 78.232 ns 83.316 ns]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+Benchmarking string.length/jsonata2rust.compile
+Benchmarking string.length/jsonata2rust.compile: Warming up for 500.00 ms
+Benchmarking string.length/jsonata2rust.compile: Collecting 30 samples in estimated 2.0013 s (223k iterations)
+Benchmarking string.length/jsonata2rust.compile: Analyzing
+string.length/jsonata2rust.compile
+                        time:   [9.4149 µs 9.9306 µs 10.442 µs]
+Benchmarking string.length/jsonata-core.eval
+Benchmarking string.length/jsonata-core.eval: Warming up for 500.00 ms
+Benchmarking string.length/jsonata-core.eval: Collecting 30 samples in estimated 2.0208 s (9765 iterations)
+Benchmarking string.length/jsonata-core.eval: Analyzing
+string.length/jsonata-core.eval
+                        time:   [188.18 µs 194.64 µs 201.14 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  2 (6.67%) high mild
+Benchmarking string.length/jsonata-core.e2e
+Benchmarking string.length/jsonata-core.e2e: Warming up for 500.00 ms
+Benchmarking string.length/jsonata-core.e2e: Collecting 30 samples in estimated 2.7637 s (930 iterations)
+Benchmarking string.length/jsonata-core.e2e: Analyzing
+string.length/jsonata-core.e2e
+                        time:   [2.7773 ms 2.8982 ms 3.0235 ms]
+Benchmarking string.length/jsonata-core.ingest
+Benchmarking string.length/jsonata-core.ingest: Warming up for 500.00 ms
+Benchmarking string.length/jsonata-core.ingest: Collecting 30 samples in estimated 3.1292 s (930 iterations)
+Benchmarking string.length/jsonata-core.ingest: Analyzing
+string.length/jsonata-core.ingest
+                        time:   [2.6510 ms 2.7970 ms 3.0228 ms]
+Found 2 outliers among 30 measurements (6.67%)
+  2 (6.67%) high severe
+Benchmarking string.length/jsonata-core.serialise
+Benchmarking string.length/jsonata-core.serialise: Warming up for 500.00 ms
+Benchmarking string.length/jsonata-core.serialise: Collecting 30 samples in estimated 2.0000 s (35M iterations)
+Benchmarking string.length/jsonata-core.serialise: Analyzing
+string.length/jsonata-core.serialise
+                        time:   [54.345 ns 57.528 ns 61.247 ns]
+Benchmarking string.length/jsonata-core.compile
+Benchmarking string.length/jsonata-core.compile: Warming up for 500.00 ms
+Benchmarking string.length/jsonata-core.compile: Collecting 30 samples in estimated 2.0008 s (762k iterations)
+Benchmarking string.length/jsonata-core.compile: Analyzing
+string.length/jsonata-core.compile
+                        time:   [2.3920 µs 2.4523 µs 2.5139 µs]
+Found 2 outliers among 30 measurements (6.67%)
+  1 (3.33%) high mild
+  1 (3.33%) high severe
+
+metadata: <repo>\benches\results\2026-11-16-q4\comparison_meta.json
+excluded: 4

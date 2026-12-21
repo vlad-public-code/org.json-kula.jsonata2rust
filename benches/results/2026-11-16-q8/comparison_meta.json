@@ -1,0 +1,56 @@
+{
+  "date": "unix:1794811237",
+  "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "os": "windows",
+  "arch": "x86_64",
+  "crates": {
+    "jsonata": "0.0.0",
+    "jsonata-core": "2.2.14",
+    "criterion": "0.8.2"
+  },
+  "profile": "bench (release, lto=fat, codegen-units=1)",
+  "ours_enabled": true,
+  "fast_mode": false,
+  "skipped_subjects": [
+    "jsonata"
+  ],
+  "notes": {
+    "jsonata2rust": "compile once; Scratch reused across evaluations; write_json into a reused Vec",
+    "jsonata-core": "Expression::compile once; eval = evaluate(&JValue); e2e = from_json_str + evaluate + to_json_string"
+  },
+  "cases": [
+    {
+      "id": "transform/update",
+      "group": "micro",
+      "desc": "transform operator copying 2,000 objects",
+      "input_bytes": 333488
+    }
+  ],
+  "excluded": [],
+  "memory": [
+    {
+      "subject": "jsonata2rust",
+      "case": "transform/update",
+      "compile_retained": 14569,
+      "input_retained": 1050943,
+      "peak": 3297089
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "transform/update",
+      "compile_retained": 1812,
+      "input_retained": 2111721,
+      "peak": 4859958
+    }
+  ],
+  "ran": [
+    {
+      "subject": "jsonata2rust",
+      "case": "transform/update"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "transform/update"
+    }
+  ]
+}

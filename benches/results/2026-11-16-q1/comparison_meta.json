@@ -1,0 +1,100 @@
+{
+  "date": "unix:1794809153",
+  "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "os": "windows",
+  "arch": "x86_64",
+  "crates": {
+    "jsonata": "0.0.0",
+    "jsonata-core": "2.2.14",
+    "criterion": "0.8.2"
+  },
+  "profile": "bench (release, lto=fat, codegen-units=1)",
+  "ours_enabled": true,
+  "fast_mode": false,
+  "skipped_subjects": [],
+  "notes": {
+    "jsonata2rust": "compile once; Scratch reused across evaluations; write_json into a reused Vec",
+    "jsonata-core": "Expression::compile once; eval = evaluate(&JValue); e2e = from_json_str + evaluate + to_json_string",
+    "jsonata": "eval = evaluate minus input parse (replica of evaluate_timeboxed); e2e = evaluate(Some(text)) + serialize; arena recreated every 32 evaluations outside the timed region"
+  },
+  "cases": [
+    {
+      "id": "family/analytical",
+      "group": "fixture",
+      "desc": "The shared analytical fixture of the Java and JS ports (~200 sub-expressions, small company dataset).",
+      "input_bytes": 6316
+    },
+    {
+      "id": "family/analytical-reduced",
+      "group": "reduced",
+      "desc": "The fixture with $average/$round/$join/$distinct rewritten so that all three Rust crates can run it.",
+      "input_bytes": 6316
+    }
+  ],
+  "excluded": [
+    {
+      "subject": "jsonata",
+      "case": "family/analytical",
+      "reason": "error: T1006 @ 313: Attempted to invoke a non-function"
+    }
+  ],
+  "memory": [
+    {
+      "subject": "jsonata2rust",
+      "case": "family/analytical",
+      "compile_retained": 378781,
+      "input_retained": 27094,
+      "peak": 976570
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "family/analytical",
+      "compile_retained": 74965,
+      "input_retained": 36879,
+      "peak": 148581
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "family/analytical-reduced",
+      "compile_retained": 400113,
+      "input_retained": 27094,
+      "peak": 1093971
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "family/analytical-reduced",
+      "compile_retained": 82994,
+      "input_retained": 36879,
+      "peak": 161458
+    },
+    {
+      "subject": "jsonata",
+      "case": "family/analytical-reduced",
+      "compile_retained": 250429,
+      "input_retained": null,
+      "peak": 1384936
+    }
+  ],
+  "ran": [
+    {
+      "subject": "jsonata2rust",
+      "case": "family/analytical"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "family/analytical"
+    },
+    {
+      "subject": "jsonata2rust",
+      "case": "family/analytical-reduced"
+    },
+    {
+      "subject": "jsonata-core",
+      "case": "family/analytical-reduced"
+    },
+    {
+      "subject": "jsonata",
+      "case": "family/analytical-reduced"
+    }
+  ]
+}
