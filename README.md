@@ -156,8 +156,8 @@ The ideas that make evaluation cheap:
 * **Limits compiled in only when set.** Depth, time and arena guards add code only to expressions compiled with
   `Limits`; unguarded expressions pay nothing for them.
 * **Correctness by construction.** A *reference* compiler (no fused paths, no operand fusion) shares the IR with the
-  fast one, and `tests/differential.rs` evaluates about 590 expressions over 24 inputs with both and requires
-  identical results and error codes (about 14,000 comparisons; the test prints the exact count). The official suite
+  fast one, and `tests/differential.rs` evaluates about 810 expressions over 33 inputs with both and requires
+  identical results and error codes (26,730 comparisons; the test prints the exact count). The official suite
   runs through both input kinds.
 
 ### Optional: Cranelift kernels
@@ -181,8 +181,8 @@ so **results and error codes are those of the closure path**. The option is not 
 `Limits` are configured, and `CompileOptions::untrusted()` leaves it off. Generated code is checked against the
 object layout at start-up (a layout probe, x86_64 and aarch64 little-endian only); if the layout ever differs, or
 the host refuses executable memory, the JIT turns itself off and `explain()` says why. The kernels have been run on
-Windows x86_64, Linux x86_64 (glibc and musl) and Linux aarch64 under QEMU emulation; not on macOS or real arm64
-hardware (see [Tested platforms](#tested-platforms)).
+Windows x86_64, Linux x86_64 (glibc and musl), Linux aarch64 under QEMU emulation and macOS arm64 (a GitHub-hosted
+runner); see [Tested platforms](#tested-platforms).
 
 It helps numeric loops (`hof/reduce` 7.7x, `hof/filter-count` 7.6x, `orders/aggregate` 5.7x, `large/filter` 4.2x
 faster than the closures in the final run) and does nothing for paths, sorts, groups, strings and regular
@@ -254,17 +254,17 @@ Cranelift, `jsonata-core`), `cargo bench --bench comparison` (criterion, the oth
 
 ## Test results
 
-As of **2026-12-20**, Windows 11 x86_64, rustc 1.97.1, release profile; the same counts in default mode and in
+As of **2026-12-23**, Windows 11 x86_64, rustc 1.97.1, release profile; the same counts in default mode and in
 Cranelift mode (`--features cranelift`, `J2R_CRANELIFT=1`) unless stated:
 
 | suite | result |
 |---|---|
 | official JSONata test suite 2.2.2 (102 groups, 1,686 cases), `Document` and `serde_json` input | **1,686 / 1,686**, in default mode and with every expression compiled with Cranelift |
 | same suite, other Rust crates (same runner) | `jsonata-core` 2.3.4: 1,674; `jsonata` 0.0.0: 767 |
-| `differential`: fused paths vs the reference closure compiler | pass (2 tests, about 14,000 expression / input comparisons) |
-| `jit`: Cranelift kernels vs closures vs reference, incl. deopt cases (feature `cranelift`) | pass (17 tests) |
-| `regressions` (panics, engine mixing, arity, regex translation, deep inputs, limits), `security` (hostile expressions and inputs), `memory` (allocation counts, footprints, linear growth) | pass (51, 22, 30 tests; `memory` has 29 without `cranelift`) |
-| unit, evaluator, front end, threads, cross-port, doc tests | pass (95 + 1 ignored unit tests, 92 + 1 without `cranelift`; 13; 3; 11; 1; 14) |
+| `differential`: fused paths vs the reference closure compiler | pass (3 tests, 26,730 expression / input comparisons) |
+| `jit`: Cranelift kernels vs closures vs reference, incl. deopt cases (feature `cranelift`) | pass (18 tests) |
+| `regressions` (panics, engine mixing, arity, regex translation, deep inputs, limits), `security` (hostile expressions and inputs), `memory` (allocation counts, footprints, linear growth) | pass (52, 22, 30 tests; `memory` has 29 without `cranelift`) |
+| unit, evaluator, front end, threads, cross-port, doc tests | pass (99 + 1 ignored unit tests, 94 + 1 without `cranelift`; 13; 3; 11; 1; 14) |
 
 The page [docs/test-results.md](https://github.com/vlad-public-code/org.json-kula.jsonata2rust/blob/main/docs/test-results.md) lists every suite with its counts and the exact commands.
 **The official suite needs the `conformance-tests` feature**: `cargo test --release --features conformance-tests --test conformance`. A plain
@@ -273,19 +273,21 @@ SKIPPED"), so it does not check conformance.
 
 ### Tested platforms
 
-The results in this README were produced on **Windows 11 x86_64** (MSVC toolchain). On 2026-12-21 the jobs of the
-CI workflow (`.github/workflows/ci.yml`) were also run locally in Linux containers (Podman):
+The results in this README were produced on **Windows 11 x86_64** (MSVC toolchain). The CI workflow
+(`.github/workflows/ci.yml`) runs on GitHub-hosted runners; on 2026-12-21 its jobs were also run locally in Linux
+containers (Podman):
 
 | platform | tested |
 |---|---|
-| Windows 11 x86_64 (MSVC) | every suite, official suite 1,686 / 1,686 with and without Cranelift |
-| Linux x86_64, glibc | every CI job: tests, Cranelift tests, doc tests, fmt, clippy, rustdoc, MSRV 1.85 / 1.97, Miri, `cargo-deny`; same counts as on Windows |
-| Linux x86_64, musl | build; the Cranelift test set; official suite 1,686 / 1,686 with and without Cranelift |
-| Linux aarch64, glibc, **under QEMU emulation** | build; the Cranelift test set (unit, jit, memory, threads, differential, regressions, security, ...); official suite 1,686 / 1,686 with and without Cranelift (the aarch64 kernels run) |
-| macOS, Windows on ARM, Android, the BSDs, real aarch64 hardware | **not tested** |
+| Windows 11 x86_64 (MSVC) | every suite, official suite 1,686 / 1,686 with and without Cranelift; on GitHub (`windows-latest`) the `test` and `cranelift` jobs pass |
+| Linux x86_64, glibc | every CI job passes on GitHub (`ubuntu-latest`): tests, Cranelift tests, doc tests, fmt, clippy, rustdoc, MSRV 1.85 / 1.97, Miri, `cargo-deny`; also run in a local container, same counts as on Windows |
+| Linux x86_64, musl | build; the Cranelift test set; official suite 1,686 / 1,686 with and without Cranelift (local container) |
+| Linux aarch64, glibc, **under QEMU emulation** | build; the Cranelift test set (unit, jit, memory, threads, differential, regressions, security, ...); official suite 1,686 / 1,686 with and without Cranelift (the aarch64 kernels run; local container) |
+| macOS arm64 (GitHub `macos-latest`) | informational jobs: the Cranelift test set passed (official suite with `J2R_CRANELIFT=1`, jit, native-stack guard tests); the default-mode `test` job has not run, because no hosted macOS runner picked it up |
+| macOS x86_64, Windows on ARM, Android, the BSDs | **not tested** |
 
-The GitHub workflow itself has not run yet (the project has not been pushed). Details, commands and limits:
-[docs/test-results.md](https://github.com/vlad-public-code/org.json-kula.jsonata2rust/blob/main/docs/test-results.md#linux-podman-verification-2026-12-21).
+Details, commands and limits:
+[docs/test-results.md](https://github.com/vlad-public-code/org.json-kula.jsonata2rust/blob/main/docs/test-results.md#tested-platforms).
 
 ## Bindings
 
@@ -465,9 +467,9 @@ by a compiled expression, records in an evaluation arena, in-place extension of 
 `Send`/`Sync` of types holding such pointers, for the OS stack-bounds queries and, with the `cranelift` feature, for
 calling generated code. Every site has a `// SAFETY:` comment; the complete inventory with the invariant of each site
 is in [docs/value-layer.md](https://github.com/vlad-public-code/org.json-kula.jsonata2rust/blob/main/docs/value-layer.md), section 6. The crate root denies `unsafe_op_in_unsafe_fn` and
-warns on undocumented unsafe blocks. Miri was run on the thread tests and part of the runtime unit tests
-(2026-11-14); the code added since (in-place arena extension, pending tail calls) was audited by reading, not
-yet under Miri.
+warns on undocumented unsafe blocks, and the CI clippy job fails on one. The CI Miri job runs the runtime unit tests
+(document ingest, shapes, values, the arena including its in-place extension) and the thread tests; the pending
+tail calls and the JIT are not under Miri (the JIT cannot be: generated code).
 
 ## Documentation
 

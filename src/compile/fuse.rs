@@ -4,9 +4,10 @@
 //! building the intermediate sequence.
 //!
 //! Only the plain cases are fused: arrays of objects, finite numbers at the end of the chain (any
-//! defined non-array value for `$count`), a predicate that yields `Bool` or `Undefined`. Anything
-//! else returns `None` and the call runs the generic code, so results and error codes are
-//! unchanged.
+//! defined non-array value for `$count`), a predicate that yields `Bool` or `Undefined`, and for
+//! `$count` a filter that does not keep exactly one item that is an array (that result is the
+//! array itself, whose items `$count` counts). Anything else returns `None` and the call runs the
+//! generic code, so results and error codes are unchanged.
 
 use crate::error::Result;
 use crate::ir::{self, Kind, Loc, Node};
@@ -55,7 +56,7 @@ enum Src {
 pub struct Fused {
     agg: Agg,
     src: Src,
-    /// Native version of a chain aggregate (`CompileOptions::use_cranelift`); a deopt falls back to `src`.
+    /// Native version of a chain aggregate (`CompileOptions::with_cranelift(true)`); a deopt falls back to `src`.
     #[cfg(feature = "cranelift")]
     chain_jit: Option<crate::jit::ChainKernel>,
     /// Native version of a counting filter.
@@ -428,6 +429,13 @@ fn root_value<'a>(root: &Root, input: Value<'a>, fr: Fr<'a>) -> Option<Value<'a>
     }
 }
 
+/// `v` is an array with an item that is itself an array. The filter's result is a sequence and a
+/// one-item sequence is its item: when one item is accepted and it may be an array, `$count`
+/// counts that array's items, so the generic code decides (the loops only count accepted items).
+fn has_array_item(v: Value<'_>, arena: &Arena) -> bool {
+    v.is_array() && v.array_iter(arena).any(|x| x.is_array())
+}
+
 impl Fused {
     pub fn try_run<'a>(&self, ctx: &mut Ctx<'a>, input: Value<'a>, fr: Fr<'a>) -> Result<Option<Value<'a>>> {
         let arena = ctx.arena;
@@ -454,11 +462,13 @@ impl Fused {
                     }
                     if ready {
                         if let Some(n) = k.run(v, &buf[..k.vars.len()]) {
-                            return Ok(Some(if self.agg == Agg::Exists {
-                                Value::Bool(n > 0)
-                            } else {
-                                Value::Number(n as f64)
-                            }));
+                            if self.agg == Agg::Exists {
+                                return Ok(Some(Value::Bool(n > 0)));
+                            }
+                            if n == 1 && has_array_item(v, arena) {
+                                return Ok(None);
+                            }
+                            return Ok(Some(Value::Number(n as f64)));
                         }
                     }
                 }
@@ -474,6 +484,9 @@ impl Fused {
                             _ => return Ok(None),
                         }
                     });
+                    if n == 1 && self.agg == Agg::Count && has_array_item(v, arena) {
+                        return Ok(None);
+                    }
                 } else if v.is_undefined() {
                     return Ok(None);
                 } else {

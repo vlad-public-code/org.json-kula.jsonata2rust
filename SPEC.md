@@ -290,9 +290,9 @@ with the invariant of each site is in `docs/value-layer.md` section 6:
 
 Miri covered the runtime and the closure compiler through the unit tests and `tests/threads.rs`
 (iteration counts shrink under `cfg!(miri)`) on 2026-11-14: documents, shapes and the transition cache,
-closures with frame reuse (`spare`), `$eval` entries and `Pool` constants. The `unsafe` added later
-(extendable tails, pending tail calls, `shrink_to_fit`) was audited by reading; the CI Miri job has not
-run yet. The JIT cannot run
+closures with frame reuse (`spare`), `$eval` entries and `Pool` constants. The CI Miri job runs the
+runtime unit tests (incl. the extendable arena tails: `runtime::arena::tests`) and `tests/threads.rs`;
+the other `unsafe` added later (pending tail calls, `shrink_to_fit`) was audited by reading. The JIT cannot run
 under Miri (generated code); its kernels are checked against the closures by differential tests
 (`tests/jit.rs`).
 

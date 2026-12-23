@@ -232,7 +232,7 @@ fn url_decode_component<'a>(ctx: &mut Ctx<'a>, args: &[Value<'a>]) -> Result<Val
 
 /// Resolve a native by name: functions registered on the engine first, then the built-ins.
 pub fn lookup_native(engine: &EngineInner, name: &str) -> Option<&'static NativeFn> {
-    if let Some(f) = engine.ext.natives.read().unwrap().get(name) {
+    if let Some(f) = engine.ext.natives.read().unwrap_or_else(|e| e.into_inner()).get(name) {
         return Some(f);
     }
     builtin_table().get(name).copied()

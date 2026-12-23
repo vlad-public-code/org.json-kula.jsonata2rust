@@ -16,9 +16,10 @@ decisions follow, with dates. Superseded decisions are rewritten in place and sa
 * Full test and benchmark builds use the toolchain recorded in `docs/benchmarks.md`
   (rustc 1.97.1).
 * CI defines an MSRV job (`cargo check --lib --locked` on 1.85.0), a 1.97 check with the `cranelift`
-  feature, stable on three operating systems, and nightly Miri. The CI workflow has not been run on
-  GitHub yet; its Linux jobs, including both MSRV checks, passed in local Linux containers on
-  2026-12-21 (`docs/test-results.md`). The MSRV covers the library: the dev-dependencies (benchmark
+  feature, stable on three operating systems, and nightly Miri. On GitHub every Linux and Windows
+  job passes; the macOS jobs run in a separate workflow (`macos.yml`) because hosted macOS runners are
+  not always available, and of them only the Cranelift job has run so far, and passed (`docs/test-results.md`). The Linux jobs,
+  including both MSRV checks, had also passed in local Linux containers on 2026-12-21. The MSRV covers the library: the dev-dependencies (benchmark
   and comparison crates) need Rust 1.88, so the tests are not built with 1.85.
 * Raising the MSRV is a minor-version change while the crate is 0.x.
 

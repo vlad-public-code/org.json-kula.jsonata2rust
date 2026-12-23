@@ -34,6 +34,13 @@ const INPUTS: &[&str] = &[
     "{\"n\":{\"m\":null},\"m\":[1,\"s\",{\"k\":2},[{\"k\":3}],null,true,{\"k\":[4,5]}],\"w\":[{\"v\":1,\"u\":[{\"t\":1}]},{\"v\":\"s\",\"u\":[{\"t\":2}]}]}",
     "{\"q\":{\"q\":[{\"q\":{\"q\":[{\"q\":{\"q\":{\"q\":{\"q\":{\"q\":1}}}}},{\"q\":{\"q\":{\"q\":{\"q\":[2,3]}}}}]}}]}}",
     "{\"w\":[{\"v\":2,\"u\":[{\"t\":[1,2]},{\"t\":3}]},{\"v\":0,\"u\":{\"t\":4}},{\"v\":5,\"u\":[]}],\"b\":{\"c\":{\"d\":[[1,2]]}}}",
+    // arrays of arrays under filters and aggregates: a filter that keeps exactly one item that is
+    // an array yields that array (a one-item sequence is its item), so `$count` sees its length
+    "{\"a\":[[1,2,3]]}",
+    "{\"a\":[[1,2,3],[4]],\"y\":[[1],[2,3]],\"z\":[[]],\"o\":[{\"k\":1}]}",
+    "{\"b\":[[{},{\"b\":null,\"c\":\"s\",\"a\":{\"c\":null}}],[]]}",
+    "{\"a\":[[[1,2],[3]]],\"y\":[[{\"k\":1},{\"k\":2}]],\"z\":[[],[[]]],\"o\":[[{\"k\":1}],{\"k\":2}]}",
+    "{\"items\":[{\"cat\":\"x\",\"price\":[1,2,3]},{\"cat\":\"y\",\"price\":4}],\"a\":[[5,6],7]}",
 ];
 
 const EXPRS: &[&str] = &[
@@ -215,6 +222,20 @@ const EXPRS: &[&str] = &[
     "($t := /t/; $contains(s, $t))", "($t := 5; $contains(s, $t))", "$contains(s, function($x){ $x = \"str\" })", "$count(items[$contains(name, /^[ab]$/)])",
     "$map(x, function($e){ $contains($e.z, \"q\") })", "$map(items, function($i){ $contains($i.qty, \"1\") })", "$contains(\"\\ud83d\\ude00x\", \"x\")",
     "($contains := function($a, $b){ 42 }; $contains(s, \"t\"))", "$contains(b.e, \"5\")", "$contains(m, \"s\")", "items[$contains(name, \"\")].price",
+    // aggregates over a filter or chain whose result is one array item (0, 1 or 2 items accepted)
+    "$count(a[$exists($)])", "$count(a[$count($) > 1])", "$count(a[$count($) > 5])", "$count(a[$count($) >= 1])", "$count(a[true])",
+    "$count(a[1 = 1])", "$count(a[$type($) = \"array\"])", "$exists(a[$count($) > 1])", "$exists(a[$count($) > 5])", "$count(b[$exists(c)])",
+    "$count(y[$count($) = 2])", "$count(y[$count($) > 0])", "$count(y[$exists(k)])", "$count(z[$exists($)])", "$exists(z[$exists($)])",
+    "$count(z[$count($) = 0])", "$count(o[$exists(k)])", "$count(o[$type($) = \"array\"])", "$count(items[$type(price) = \"array\"])",
+    "$sum(a[$count($) > 1])", "$max(a[$count($) > 1])", "$min(a[$count($) > 1])", "$average(a[$count($) > 1])", "$sum(y[$count($) = 2])",
+    "($e := [[1,2]]; $count($e[$exists($)]))", "($e := [[1,2],[3]]; $count($e[$exists($)]))", "($e := [[]]; $count($e[$exists($)]))",
+    "($e := [[]]; $exists($e[$exists($)]))", "($e := [[[1,2],[3]]]; $count($e[true]))", "($e := [{\"k\":1}]; $count($e[true]))",
+    "($e := [[{\"k\":1},{\"k\":2}]]; $count($e[$exists($)]))", "($e := [[1,2],3]; $count($e[$type($) = \"array\"]))",
+    "($e := [[1,2],3]; $count($e[$type($) = \"number\"]))", "($e := a; $count($e[$exists($)]))", "($e := a; $exists($e[$count($) > 2]))",
+    "($e := y; $count($e[$count($) = 2]))", "($e := [[1,2]]; $sum($e[$exists($)]))", "($e := [[1,2]]; $max($e[true]))", "($e := [[1,2]]; $average($e[true]))",
+    "$count(a.k)", "$count(y.k)", "$sum(y.k)", "$count(o.k)", "$sum(o.k)", "$count(a)", "$sum(a)", "$count(y)", "$count(z)", "$exists(z)",
+    "items{cat: $count(price)}", "items{cat: $sum(price)}", "items{cat: {\"n\": $count($), \"c\": $count(price)}}", "y{k: $count($)}",
+    "$count(a[$exists($)][0])", "$count(a[$exists($)].k)", "$count([a[$exists($)]])", "$count(a[$exists($)][])",
 ];
 
 fn run(e: &jsonata2rust::Expression, input: &str) -> String {

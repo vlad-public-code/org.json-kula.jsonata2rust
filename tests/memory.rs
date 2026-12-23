@@ -74,6 +74,8 @@ fn on_free(n: usize) {
     G_LIVE.fetch_sub(n as isize, Relaxed);
 }
 
+// SAFETY: every method forwards to `System` with the same arguments; the counters it updates
+// first never allocate.
 unsafe impl GlobalAlloc for Counting {
     unsafe fn alloc(&self, l: Layout) -> *mut u8 {
         on_alloc(l.size());

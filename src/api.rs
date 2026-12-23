@@ -429,7 +429,7 @@ pub struct Expression {
     pub(crate) pool: Arc<Pool>,
     limits: Limits,
     slot_by_name: HashMap<String, usize>,
-    /// `CompileOptions::use_cranelift` was set
+    /// the Cranelift option was set (`CompileOptions::with_cranelift(true)`)
     wants_jit: bool,
     /// the source may contain lone-surrogate escapes (see `Ctx::lone_surrogates`)
     lone_surrogates: bool,

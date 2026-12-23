@@ -60,6 +60,8 @@ pub(crate) unsafe fn extend<'a, T: ?Sized>(r: &T) -> &'a T {
 /// Constant storage of one compiled expression.
 pub struct Pool {
     arena: Arena,
+    // boxed: values point at a `RegexData`, which must not move when the vector grows
+    #[allow(clippy::vec_box)]
     regexes: Mutex<Vec<Box<RegexData>>>,
     /// Native code of the expression (kept alive as long as the closures that call it).
     #[cfg(feature = "cranelift")]
@@ -94,7 +96,7 @@ impl Pool {
     pub(crate) fn regex(&self, r: RegexData) -> Value<'static> {
         let b = Box::new(r);
         let p: *const RegexData = &*b;
-        self.regexes.lock().unwrap().push(b);
+        self.regexes.lock().unwrap_or_else(|e| e.into_inner()).push(b);
         // SAFETY: the box is never moved or dropped before the pool.
         Value::Regex(unsafe { &*p })
     }

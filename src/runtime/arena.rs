@@ -261,17 +261,21 @@ impl Arena {
                 if total <= t.cap {
                     let base = t.ptr.as_ptr() as *mut Value<'a>;
                     let mut at = t.len;
+                    // The writes below fill `[t.len, total)`: the reserved, unreferenced spare
+                    // capacity of the tail buffer (`a`'s pointer and length are those of the
+                    // arena's last result, checked above, and `total <= t.cap`; module docs). No
+                    // live view covers that range: every view of this buffer has a length of at
+                    // most `t.len`, so the items read from `rest` (which may be such views) lie in
+                    // `[0, t.len)` and are never overwritten.
                     for v in rest {
-                        // SAFETY (all writes): `[t.len, total)` lies in the reserved, unreferenced
-                        // spare capacity of the tail (module docs); every item is read before the
-                        // write that may follow it, and items read from views of this buffer lie in
-                        // `[0, t.len)`.
                         if v.is_array() {
                             for x in v.array_iter(self) {
+                                // SAFETY: `at < total <= t.cap`, in the spare capacity (see above).
                                 unsafe { base.add(at).write(x) };
                                 at += 1;
                             }
                         } else {
+                            // SAFETY: `at < total <= t.cap`, in the spare capacity (see above).
                             unsafe { base.add(at).write(*v) };
                             at += 1;
                         }
@@ -296,14 +300,17 @@ impl Arena {
         let (ptr, cap) = self.alloc_tail_buffer::<Value<'a>>(total, cap);
         let base = ptr.as_ptr() as *mut Value<'a>;
         let mut at = 0;
+        // `base` is a fresh allocation with room for `cap >= total` values; exactly `total` are
+        // written, in order, and no view of it exists yet
         for v in std::iter::once(&a).chain(rest) {
-            // SAFETY (all writes): a fresh allocation of `cap >= total` values; exactly `total` are written.
             if v.is_array() {
                 for x in v.array_iter(self) {
+                    // SAFETY: `at < total <= cap` in the fresh buffer (see above).
                     unsafe { base.add(at).write(x) };
                     at += 1;
                 }
             } else {
+                // SAFETY: `at < total <= cap` in the fresh buffer (see above).
                 unsafe { base.add(at).write(*v) };
                 at += 1;
             }
@@ -548,7 +555,7 @@ mod tests {
         assert!(arr.is_cons());
         let seq = a.sequence_from_iter([Value::Null; 3]);
         assert!(seq.is_sequence());
-        assert_eq!(a.sequence(&[]).collapse_sequence().is_undefined(), true);
+        assert!(a.sequence(&[]).collapse_sequence().is_undefined());
         let one = a.sequence(&[Value::Number(4.0)]);
         assert_eq!(one.collapse_sequence().as_f64(), Some(4.0));
         assert!(a.keep_singleton(one).collapse_sequence().is_array());
@@ -652,6 +659,114 @@ mod tests {
         p2.push(("u", Value::Undefined));
         let Value::Object(d2) = a.object_from_pairs(&e, &p2) else { panic!() };
         assert!(d2.dict.is_none());
+    }
+
+    fn nums(a: &Arena, v: Value<'_>) -> Vec<f64> {
+        v.array_iter(a).map(|x| x.as_f64().unwrap()).collect()
+    }
+
+    fn n(x: f64) -> Value<'static> {
+        Value::Number(x)
+    }
+
+    /// Appending to the most recent array result extends its buffer in place; every older value
+    /// keeps its own items, a second extension of an older version copies, and so does an
+    /// append after another array was built.
+    #[test]
+    fn array_tail_extension() {
+        let a = Arena::new();
+        let v0 = a.append_values(n(1.0), &[n(2.0)], 0);
+        let v1 = a.append_values(v0, &[n(3.0)], 0);
+        let v2 = a.append_values(v1, &[a.array(&[n(4.0), n(5.0)], 0), n(6.0)], 0);
+        let (Value::Array(d1), Value::Array(d2)) = (v1, v2) else { panic!() };
+        assert!(std::ptr::eq(d1.items.as_ptr(), d2.items.as_ptr()), "extended in place");
+        // fork: extending `v1` again must not touch what `v2` sees
+        let f = a.append_values(v1, &[n(9.0)], 0);
+        let Value::Array(df) = f else { panic!() };
+        assert!(!std::ptr::eq(df.items.as_ptr(), d1.items.as_ptr()), "a fork copies");
+        // self-append: the items read are the prefix the writes do not touch
+        let s = a.append_values(v2, &[v2, v0], 0);
+        // an allocation in between: the next append of `s` still extends (it is still the tail)
+        let _other = a.array(&[n(0.0); 4], 0);
+        let s2 = a.append_values(s, &[n(7.0)], 0);
+        // a new tail elsewhere, then an append of the old one: a copy
+        let t = a.append_values(n(100.0), &[], 0);
+        let s3 = a.append_values(s2, &[n(8.0)], 0);
+        // growth past the spare capacity: a bigger buffer, the old one unchanged
+        let mut g = a.append_values(n(0.0), &[], 0);
+        let mut olds = Vec::new();
+        for i in 1..100 {
+            olds.push(g);
+            g = a.append_values(g, &[n(i as f64)], 0);
+        }
+        assert_eq!(nums(&a, v0), [1.0, 2.0]);
+        assert_eq!(nums(&a, v1), [1.0, 2.0, 3.0]);
+        assert_eq!(nums(&a, v2), [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]);
+        assert_eq!(nums(&a, f), [1.0, 2.0, 3.0, 9.0]);
+        let want_s = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 1.0, 2.0];
+        assert_eq!(nums(&a, s), want_s);
+        assert_eq!(nums(&a, s2)[..want_s.len()], want_s);
+        assert_eq!(nums(&a, s2)[want_s.len()..], [7.0]);
+        assert_eq!(nums(&a, t), [100.0]);
+        assert_eq!(nums(&a, s3).len(), want_s.len() + 2);
+        assert_eq!(nums(&a, s3)[want_s.len()..], [7.0, 8.0]);
+        for (i, o) in olds.iter().enumerate() {
+            assert_eq!(nums(&a, *o), (0..=i).map(|x| x as f64).collect::<Vec<_>>());
+        }
+        assert_eq!(nums(&a, g).len(), 100);
+        // empty operands
+        assert_eq!(a.append_values(a.array(&[], 0), &[a.array(&[], 0)], 0).array_len(), 0);
+    }
+
+    /// The same for strings: in-place extension of the latest result, forks, self-append, an
+    /// intervening string, growth, and the exact-size fallback when the arena's allocation limit
+    /// leaves no room for spare capacity.
+    #[test]
+    fn string_tail_extension() {
+        let a = Arena::new();
+        let s0 = a.str_append("ab", "c");
+        let s1 = a.str_append(s0, "dé");
+        let s2 = a.str_append_parts(s1, &["f", "", "gh"]);
+        assert!(a.is_str_tail(s2));
+        assert!(!a.is_str_tail(s1));
+        assert_eq!(s1.as_ptr(), s2.as_ptr(), "extended in place");
+        let fork = a.str_append(s1, "X");
+        assert_ne!(fork.as_ptr(), s1.as_ptr(), "a fork copies");
+        let me = a.str_append_parts(fork, &[fork, s0]);
+        let _other = a.alloc_str("unrelated");
+        let me2 = a.str_append(me, "!");
+        let mut g = a.str_append("x", "");
+        let mut olds = Vec::new();
+        for _ in 0..200 {
+            olds.push(g);
+            g = a.str_append(g, "yz");
+        }
+        assert_eq!(s0, "abc");
+        assert_eq!(s1, "abcdé");
+        assert_eq!(s2, "abcdéfgh");
+        assert_eq!(fork, "abcdéX");
+        assert_eq!(me, "abcdéXabcdéXabc");
+        assert_eq!(me2, "abcdéXabcdéXabc!");
+        for (i, o) in olds.iter().enumerate() {
+            assert_eq!(o.len(), 1 + 2 * i);
+            assert!(o.starts_with('x') && o[1..].bytes().all(|b| b == b'y' || b == b'z'));
+        }
+        assert_eq!(a.str_append("", ""), "");
+        // no room for spare capacity under an allocation limit: exactly the bytes needed
+        let b = Arena::with_capacity(4096);
+        let first = b.str_append("a", "b");
+        // fill the chunk up to 5 free bytes and forbid a new chunk
+        let free = b.bump().chunk_capacity();
+        assert!(free > 5);
+        b.bump().alloc_layout(Layout::from_size_align(free - 5, 1).unwrap());
+        b.bump().set_allocation_limit(Some(b.allocated_bytes()));
+        let next = b.str_append(first, "cd");
+        b.bump().set_allocation_limit(None);
+        assert_eq!(first, "ab");
+        assert_eq!(next, "abcd");
+        assert!(b.is_str_tail(next));
+        let more = b.str_append(next, "e");
+        assert_eq!((first, next, more), ("ab", "abcd", "abcde"));
     }
 
     #[test]

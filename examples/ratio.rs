@@ -3,8 +3,8 @@
 //!
 //! usage: cargo run --release [--features cranelift] --example ratio -- [filter] [--no-core] [--jit] [--both]
 //!   --no-core  time ours only
-//!   --jit      compile ours with `use_cranelift`
-//!   --both     also time ours with `use_cranelift` (interleaved), prints the with/without ratio
+//!   --jit      compile ours with `with_cranelift(true)`
+//!   --both     also time ours with `with_cranelift(true)` (interleaved), prints the with/without ratio
 //! Env: J2R_MS = milliseconds of best-of batches per implementation and case (default 400).
 //!
 //! Before timing, both implementations must give the same JSON (compared as parsed values); a case
@@ -205,8 +205,8 @@ fn main() {
                 .filter(|(i, _)| i.starts_with("family/"))
                 .map(|(i, r)| format!("{i} {r:.1}x"))
                 .collect();
-            println!("with use_cranelift: geomean {gj:.2}x   family: {}", famj.join(", "));
-            println!("with use_cranelift, lowest ratios: {}", lowest(&ratios_jit, 5));
+            println!("with Cranelift: geomean {gj:.2}x   family: {}", famj.join(", "));
+            println!("with Cranelift, lowest ratios: {}", lowest(&ratios_jit, 5));
         }
     }
     if !skipped.is_empty() {

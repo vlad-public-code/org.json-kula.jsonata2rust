@@ -281,15 +281,17 @@ pub enum FuncData<'a> {
 }
 
 /// Compiled regular expression (JSONata regex literal). Owned by the `Expression` / engine, or
-/// leaked into the arena by the caller; values only hold a reference.
+/// leaked into the arena by the caller; values only hold a reference. The regex engine behind it
+/// is an implementation detail: callers see the JSONata source and flags, and match through the
+/// built-in functions (`$match`, `$replace`, `$split`, `$contains`).
 pub struct RegexData {
-    pub source: Box<str>,
-    pub flags: Box<str>,
-    pub matcher: Matcher,
+    pub(crate) source: Box<str>,
+    pub(crate) flags: Box<str>,
+    pub(crate) matcher: Matcher,
 }
 
-#[non_exhaustive]
-pub enum Matcher {
+/// The compiled pattern: linear-time `regex` when the pattern allows, otherwise `fancy-regex`.
+pub(crate) enum Matcher {
     Std(regex::Regex),
     Fancy(fancy_regex::Regex),
 }
@@ -345,6 +347,22 @@ impl RegexData {
         };
         Ok(RegexData { source: source.into(), flags: flags.into(), matcher })
     }
+    /// The pattern as written in the expression (or given to [`RegexData::from_js`]).
+    pub fn source(&self) -> &str {
+        &self.source
+    }
+
+    /// The flags as written (`i`, `m`, `g`, ...).
+    pub fn flags(&self) -> &str {
+        &self.flags
+    }
+
+    /// Whether the pattern matches somewhere in `s` (as `$contains(s, regex)`); a search that
+    /// exceeds the backtracking limit is error `U1001`.
+    pub fn is_match(&self, s: &str) -> crate::error::Result<bool> {
+        Ok(crate::runtime::builtins::string::regex_exec(self, s, 0)?.is_some())
+    }
+
     pub fn is_global(&self) -> bool {
         self.flags.contains('g')
     }
@@ -1078,6 +1096,21 @@ impl std::fmt::Debug for Value<'_> {
     }
 }
 
+/// Run `$body` for every item of `$arr`: native arrays walk their slice directly, foreign (serde_json)
+/// arrays go through [`ArrayIter`]. The body is expanded twice so each loop is monomorphic; it must
+/// only use `$item` and may `?`, `return` or `continue`.
+macro_rules! for_each_item {
+    ($arr:expr, $arena:expr, $item:ident => $body:block) => {{
+        let __arr: $crate::runtime::value::Value<'_> = $arr;
+        if let $crate::runtime::value::Value::Array(__a) = __arr {
+            for &$item in __a.items.iter() $body
+        } else {
+            for $item in __arr.array_iter($arena) $body
+        }
+    }};
+}
+pub(crate) use for_each_item;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1132,18 +1165,3 @@ mod tests {
         let _ = shrink(Value::Null);
     }
 }
-
-/// Run `$body` for every item of `$arr`: native arrays walk their slice directly, foreign (serde_json)
-/// arrays go through [`ArrayIter`]. The body is expanded twice so each loop is monomorphic; it must
-/// only use `$item` and may `?`, `return` or `continue`.
-macro_rules! for_each_item {
-    ($arr:expr, $arena:expr, $item:ident => $body:block) => {{
-        let __arr: $crate::runtime::value::Value<'_> = $arr;
-        if let $crate::runtime::value::Value::Array(__a) = __arr {
-            for &$item in __a.items.iter() $body
-        } else {
-            for $item in __arr.array_iter($arena) $body
-        }
-    }};
-}
-pub(crate) use for_each_item;

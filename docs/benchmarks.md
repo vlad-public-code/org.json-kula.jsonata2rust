@@ -757,7 +757,7 @@ code changes alone was measured in one binary against the tree before the harden
 * Smallest ratios with Cranelift: regex/replace 2.4x, orders/field 4.1x, orders/path 4.3x, large/index 4.4x,
   regex/match 5.2x, string/length 5.7x, orders/predicate 5.9x, string/contains 5.9x, large/projection 6.4x,
   regex/test 7.0x, orders/sort 7.4x, sort/multi 7.5x, large/numbers 7.6x, sort/desc 8.6x, string/split 9.2x.
-* `use_cranelift` changes nothing measurable on orders/path and orders/predicate (no kernel for them; 0.97x).
+* `with_cranelift(true)` changes nothing measurable on orders/path and orders/predicate (no kernel for them; 0.97x).
 
 Reproduce (bash; in PowerShell set the variables with `$env:` first):
 

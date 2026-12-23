@@ -1,6 +1,15 @@
 //! Regression tests: panics, engine mixing, arity, regex translation, deep inputs and limits.
 use jsonata2rust::{api::Ctx, error::Result, Engine, Scratch, Value};
 
+/// Upper bound for a wall-clock check of `secs` seconds in an optimised build: 10 times that in a
+/// debug build, and multiplied by `J2R_TEST_TIME_SCALE` (a whole number, default 1) for slow or
+/// shared machines. The checks catch work that does not stop (a missing limit poll, quadratic
+/// behaviour), which takes far longer than any of these bounds.
+fn time_bound(secs: u64) -> std::time::Duration {
+    let scale: u64 = std::env::var("J2R_TEST_TIME_SCALE").ok().and_then(|s| s.parse().ok()).unwrap_or(1).max(1);
+    std::time::Duration::from_secs(secs * scale * if cfg!(debug_assertions) { 10 } else { 1 })
+}
+
 fn run(e: &Engine, expr: &str) -> String {
     let ex = e.compile(expr).unwrap();
     match ex.evaluate_json("{}") {
@@ -576,7 +585,7 @@ fn nested_constructs_compile_in_linear_time() {
     ] {
         let t = std::time::Instant::now();
         let ex = e.compile(&src);
-        assert!(t.elapsed().as_secs() < 5, "{} s for {}...", t.elapsed().as_secs(), &src[..20]);
+        assert!(t.elapsed() < time_bound(5), "{:?} for {}...", t.elapsed(), &src[..20]);
         if let Ok(ex) = ex {
             let _ = ex.evaluate_json(r#"{"a":[{"b":[1]}]}"#);
         }
@@ -822,7 +831,7 @@ fn string_results_are_bounded_before_allocation() {
         assert_eq!(err.code, "D1015", "{src}");
         assert!(sc.allocated_bytes() < 16 << 20, "{src}: {} bytes", sc.allocated_bytes());
     }
-    assert!(t.elapsed().as_secs() < 30);
+    assert!(t.elapsed() < time_bound(30), "{:?}", t.elapsed());
     // under an arena limit the same calls stop at the limit
     let limit = 4 << 20;
     let opts = CompileOptions::default().with_limits(Limits::new().with_max_arena_bytes(limit));
@@ -862,7 +871,7 @@ fn native_loops_poll_the_time_limit() {
         let t = std::time::Instant::now();
         let r = ex.evaluate_json("{}");
         assert_eq!(r.unwrap_err().code, "D1012", "{src}");
-        assert!(t.elapsed().as_millis() < 3000, "{src}: {:?}", t.elapsed());
+        assert!(t.elapsed() < time_bound(5), "{src}: {:?}", t.elapsed());
     }
 }
 
@@ -877,7 +886,7 @@ fn distinct_matches_the_reference_and_scales() {
     assert_eq!(ev(&e, many, "{}"), r#"["1","2","3","4","5","6","0",1,2,3,4,0,[1],{"a":1},null,true,false]"#);
     let t = std::time::Instant::now();
     assert_eq!(ev(&e, "$count($distinct([1..200000].($ % 150000)))", "{}"), "150000");
-    assert!(t.elapsed().as_secs() < 5, "{:?}", t.elapsed());
+    assert!(t.elapsed() < time_bound(5), "{:?}", t.elapsed());
 }
 
 /// `$append` honours `max_sequence` (D2015) like the reference.
@@ -932,7 +941,7 @@ fn to_millis_picture_results_are_stable() {
     let t = std::time::Instant::now();
     let many = r#"$count([1..20000].$toMillis("0" & ($ % 9 + 1) & "/02/2018", "[D01]/[M01]/[Y0001]"))"#;
     assert_eq!(ev(&e, many, "{}"), "20000");
-    assert!(t.elapsed().as_secs() < 5, "{:?}", t.elapsed());
+    assert!(t.elapsed() < time_bound(5), "{:?}", t.elapsed());
 }
 
 /// Engine limits use their own documented codes.
@@ -998,6 +1007,35 @@ fn builtin_edge_cases_follow_the_reference() {
         (r#"$toMillis("2018-01-01Z")"#, "1514764800000"),
         (r#"$toMillis("2018-01-01T00:00:00.123456Z")"#, "1514764800123"),
         (r#"$toMillis("2018-01-01T00:00:00-0530")"#, "1514784600000"),
+        // a day past the end of the month rolls over, as V8's `Date.parse` does; 0 and 32 are NaN
+        (r#"$toMillis("2018-02-30")"#, "1519948800000"),
+        (r#"$toMillis("2018-02-29")"#, "1519862400000"),
+        (r#"$toMillis("2018-04-31")"#, "1525132800000"),
+        (r#"$toMillis("2016-02-30")"#, "1456790400000"),
+        (r#"$toMillis("2018-02-30T12:00:00Z")"#, "1519992000000"),
+        (r#"$toMillis("2018-02-32") = $toMillis("2018-02-32")"#, "false"),
+        (r#"$toMillis("2018-02-00") = $toMillis("2018-02-00")"#, "false"),
+        (r#"$toMillis("2018-13-01") = $toMillis("2018-13-01")"#, "false"),
+    ] {
+        assert_eq!(ev(&e, expr, "{}"), want, "{expr}");
+    }
+}
+
+/// Characters outside the Basic Multilingual Plane (emoji) are whole characters for `$split`
+/// with an empty separator and for regex `.`, where jsonata-js works on UTF-16 code units and
+/// splits them into two lone surrogates (docs/design.md, deviations). `$length` and `$substring`
+/// count code points in both.
+#[test]
+fn astral_characters_stay_whole() {
+    let e = Engine::new();
+    for (expr, want) in [
+        (r#"$split("a😀b", "")"#, r#"["a","😀","b"]"#),
+        (r#"$count($match("😀", /./))"#, "1"),
+        (r#"$match("x😀y", /./).match"#, r#"["x","😀","y"]"#),
+        (r#"$match("😀", /./).index"#, "0"),
+        (r#"$replace("😀", /./, "-")"#, r#""-""#),
+        (r#"$length("a😀b")"#, "3"),
+        (r#"$substring("a😀b", 1, 1)"#, r#""😀""#),
     ] {
         assert_eq!(ev(&e, expr, "{}"), want, "{expr}");
     }

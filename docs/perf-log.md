@@ -153,11 +153,11 @@ regex built-ins.
 
 Measurement: eval-only, `Document` input, the geometric mean over the 31 cases and the two family cases (`family/analytical`,
 `family/analytical-reduced`) against `jsonata-core` **2.3.4** (re-pinned from 2.2.14). Tool: `examples/ratio.rs`
-(`cargo run --release --features cranelift --example ratio -- --both`): ours, ours with `use_cranelift` and jsonata-core are timed
+(`cargo run --release --features cranelift --example ratio -- --both`): ours, ours with `with_cranelift(true)` and jsonata-core are timed
 **interleaved** in 10 ms batches (an earlier non-interleaved version showed 20 % drift between columns and was fixed first); each case's
 answer is checked against jsonata-core before timing.
 
-New: `CompileOptions::use_cranelift` (feature `cranelift`, Rust 1.97 for the Cranelift 0.138 crates). Native *kernels* are generated for
+New: the Cranelift option, `CompileOptions::with_cranelift(true)` (feature `cranelift`, Rust 1.97 for the Cranelift 0.138 crates). Native *kernels* are generated for
 the loops the closure compiler already fused; they only read the input and report *deopt* on anything unusual (foreign `serde_json` node,
 array-valued field, non-finite number, type error, ...), after which the existing Rust code for the same site runs, so results and error
 codes are the closure path's. Layout assumptions (`Value` `repr(u8)`, `ArrayData`/`ObjectData`/`StrBox` `repr(C)`, shape id offset) are
@@ -172,7 +172,7 @@ verified against live instances by `jit::layout::probe` before the first kernel 
 | 36 | **JIT counting filters** (`jit/expr.rs`; expression subset: fields, constants, variables, + - * / %, comparisons, and/or, unary minus). Also: `filter_source` now accepts the stage-form `name[pred]` (the lowering puts the filter in `Step.stages`; the Rust fused filter never matched it before) | large/filter 44 -> 10.8 (4.1x), large/numbers 217 -> 99 |
 | 37 | **JIT lambda bodies for `$map/$filter/$reduce`** (`jit/hof.rs`; map/filter write into an arena buffer, reduce keeps the accumulator in registers) | hof/map-sum 77 -> 17, hof/filter-count 76 -> 10, hof/reduce 229 -> 29, large/range 271 -> 57 |
 
-Status after #37 (jsonata-core 2.3.4, ratio.rs): closures only geomean **5.88x**; with `use_cranelift` **8.31x**, family 10.5x / 12.2x.
+Status after #37 (jsonata-core 2.3.4, ratio.rs): closures only geomean **5.88x**; with `with_cranelift(true)` **8.31x**, family 10.5x / 12.2x.
 Test gates after each step: official suite 1,686/1,686 for both input kinds in default and `J2R_CRANELIFT=1` (JIT) mode, differential,
 `tests/jit.rs` (JIT vs closures over ~1,400 expression/input pairs incl. deopt cases), threads, memory. NB: do not run a bare
 `cargo test` on this machine (the `crates_conformance` target loads the memory-hungry `jsonata` crate and gets the run killed).
@@ -182,8 +182,8 @@ Test gates after each step: official suite 1,686/1,686 for both input kinds in d
 | 40 | **Plain-name order-by keys read through the inline cache** (`pathc::NameKey`) instead of two closure layers per key | sort/desc 139 -> 55 us, orders/sort 48 -> 20 us, sort/multi 400 -> 213 us |
 
 **Result of the pass** (`benches/results/2026-12-19/ratio/final-500ms.json`, interleaved, 500 ms per implementation and case, jsonata-core 2.3.4):
-geomean over 31 cases **7.06x** closures only, **10.55x with `use_cranelift`**; `family/analytical` 9.4x / **10.5x**, `family/analytical-reduced` 10.6x / **12.0x**
-(closures / `use_cranelift`); run-to-run noise is about 5 %. Smallest ratios with the option: orders/path 1.9x (core needs only 27 us), regex/replace 2.4x
+geomean over 31 cases **7.06x** closures only, **10.55x with `with_cranelift(true)`**; `family/analytical` 9.4x / **10.5x**, `family/analytical-reduced` 10.6x / **12.0x**
+(closures / `with_cranelift(true)`); run-to-run noise is about 5 %. Smallest ratios with the option: orders/path 1.9x (core needs only 27 us), regex/replace 2.4x
 (time is inside the `regex` crate), string/length 3.2x, orders/field 4.2x, orders/predicate 4.8x, string/contains 5.8x, regex/match 5.2x, regex/test 6.8x,
 orders/sort 6.0x, hof/tail-recursion 9.3x, string/split 9.4x.
 Not done: a single-pass path flattening / filter-collect kernel (orders/path, orders/predicate), criterion columns for the JIT (`ratio.rs` is the

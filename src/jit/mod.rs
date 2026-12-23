@@ -1,5 +1,5 @@
 //! Optional native code generation through Cranelift (cargo feature `cranelift`, switched on per
-//! expression with `CompileOptions::use_cranelift`).
+//! expression with `CompileOptions::with_cranelift(true)`).
 //!
 //! # What is generated
 //! *Kernels*: small native functions for the loops the closure compiler already fuses

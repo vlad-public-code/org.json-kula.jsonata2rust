@@ -26,6 +26,8 @@ fn sub(n: usize) {
     }
 }
 
+// SAFETY: every method forwards to `System` with the same arguments; the counters it updates
+// first never allocate.
 unsafe impl GlobalAlloc for Counting {
     unsafe fn alloc(&self, l: Layout) -> *mut u8 {
         add(l.size());

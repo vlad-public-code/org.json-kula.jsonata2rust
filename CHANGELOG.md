@@ -46,6 +46,8 @@ development snapshots (that history is in `docs/perf-log.md` and `docs/decisions
   the `untrusted()` presets, `JsonOptions` (`with_max_bytes`), `Value::to_json_string_limited` /
   `write_json_limited`, `EngineStats`, `NativeFn` / `Ctx` for host functions,
   `unsafe fn set_thread_stack_bounds`.
+- `RegexData` (the payload of `Value::Regex`) exposes `source()`, `flags()`, `is_match()` and
+  `from_js()`; the regex engines behind it (`regex`, `fancy-regex`) are not part of the API.
 - The compiler's modules (`parser`, `ast`, `analysis`, `ir`, `compile`, `jit`, ...) are
   crate-private; tests and tools use the hidden, unstable `__private` facade.
 
@@ -105,9 +107,11 @@ development snapshots (that history is in `docs/perf-log.md` and `docs/decisions
   with at least 2 MiB of stack, more for deep recursion.
 - `Document` keeps bumpalo's last chunk (about 3.2x to 4.5x the JSON text); `shrink_to_fit`
   compacts on request.
-- Deviations from jsonata-js (lexical `$eval` scope, lone surrogates mapped to U+FDD0, regex case
-  folding, error positions, a few orderings) are listed in `docs/design.md`, section 8.
-- Tested on Windows x86_64 and, locally in Linux containers, on x86_64 glibc and musl and on
-  aarch64 under QEMU emulation; macOS, Windows on ARM and the GitHub-hosted CI workflow have not run
-  yet (`docs/test-results.md`).
+- Deviations from jsonata-js (lexical `$eval` scope, lone surrogates mapped to U+FDD0, characters
+  outside the BMP kept whole by `$split(s, "")` and regex `.`, regex case folding, error positions, a
+  few orderings) are listed in `docs/design.md`, section 8.
+- Tested on Windows x86_64 and Linux x86_64 (GitHub-hosted CI and locally), locally in Linux
+  containers on musl and on aarch64 under QEMU emulation, and the Cranelift test set on macOS arm64
+  (GitHub-hosted, informational); macOS x86_64 and Windows on ARM have not been tested
+  (`docs/test-results.md`).
 - Minimum supported Rust version 1.85 (1.97 with the `cranelift` feature).

@@ -1,5 +1,5 @@
 //! Differential tests for the Cranelift back end: every expression must give the same JSON (or the
-//! same error code) with and without `use_cranelift`, on ordinary inputs and on inputs built to
+//! same error code) with and without `CompileOptions::with_cranelift(true)`, on ordinary inputs and on inputs built to
 //! make the native kernels deopt (non-finite or mixed types, arrays where objects are expected,
 //! missing fields, foreign `serde_json` input).
 #![cfg(feature = "cranelift")]
@@ -645,6 +645,62 @@ fn kernels_on_unusual_roots() {
         assert_eq!(out[0], out[1], "JIT: {expr}");
         assert_eq!(out[0], out[2], "reference: {expr}");
     }
+}
+
+/// A filter that keeps exactly one item that is an array yields that array (a one-item sequence
+/// is its item): `$count` then counts its items. The native filter kernel only counts accepted
+/// items, so that case must reach the general code.
+#[test]
+fn counting_filter_that_keeps_one_array() {
+    let engine = Engine::new();
+    let inputs = [
+        r#"{"n":[[1,2,3]]}"#,
+        r#"{"n":[[1,2,3],[4]]}"#,
+        r#"{"n":[[1,2],[3,4]]}"#,
+        r#"{"n":[[]]}"#,
+        r#"{"n":[[[1,2],[3]]]}"#,
+        r#"{"n":[[1,2],5]}"#,
+        r#"{"n":[5,[1,2]]}"#,
+        r#"{"n":[{"k":1}]}"#,
+        r#"{"n":[[{"k":1},{"k":2}]]}"#,
+        r#"{"n":[]}"#,
+        r#"{"n":[1,2,3]}"#,
+        r#"{"n":[1]}"#,
+    ];
+    let exprs = [
+        "$count(n[true])",
+        "$count(n[1 = 1])",
+        "$count(n[$ != 0])",
+        "$count(n[$ != 5])",
+        "$count(n[$ = 5])",
+        "$exists(n[true])",
+        "$exists(n[$ != 5])",
+        "($t := true; $count(n[$t]))",
+        "($v := n; $count($v[true]))",
+        "($v := n; $count($v[$ != 5]))",
+        "($v := n; $exists($v[$ != 5]))",
+        "($e := [[1,2]]; $count($e[true]))",
+        "($e := [[1,2],[3]]; $count($e[true]))",
+        "($e := [[]]; $count($e[true]))",
+    ];
+    for input in inputs {
+        for expr in exprs {
+            check(&engine, expr, input);
+        }
+    }
+    for (expr, input, want) in [
+        ("$count(a[$exists($)])", r#"{"a":[[1,2,3]]}"#, "3"),
+        ("$count(a[$count($) > 1])", r#"{"a":[[1,2,3],[4]]}"#, "3"),
+        ("($e := [[1,2]]; $count($e[$exists($)]))", "{}", "2"),
+        ("$count(b[$exists(c)])", r#"{"b":[[{},{"b":null,"c":"s","a":{"c":null}}],[]]}"#, "2"),
+    ] {
+        check(&engine, expr, input);
+        assert_eq!(run(&engine, expr, input, true, false), want, "{expr}");
+    }
+    let e = engine.compile_with("$count(n[$ != 5])", CompileOptions::default().with_cranelift(true)).unwrap();
+    assert!(e.explain().contains("Count["), "{}", e.explain());
+    assert_eq!(e.evaluate_json(r#"{"n":[[1,2,3],5]}"#).unwrap(), "3");
+    assert_eq!(e.evaluate_json(r#"{"n":[[1,2,3],[4]]}"#).unwrap(), "2");
 }
 
 /// What `explain()` says about the back end.

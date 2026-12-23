@@ -104,7 +104,8 @@ impl Compiler {
             });
         }
         let nested = steps.iter().any(|s| matches!(s, FastStep::Code(_))) || stages.iter().any(|s| !s.is_empty());
-        let kernel = !self.limits.any() && kernel_eligible(&steps, &stages);
+        // under limits every step is guarded `Code`, never a `Name`, so `kernel_eligible` is false
+        let kernel = kernel_eligible(&steps, &stages);
         let single_name = fp_single_name(&steps, &stages, p.first_is_var);
         let fp = FastPath { steps, stages, first_is_var: p.first_is_var, nested, kernel };
         if single_name {

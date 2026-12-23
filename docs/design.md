@@ -218,6 +218,12 @@ What the guards do not see is covered elsewhere:
 * Lone surrogates in string literals become the noncharacter U+FDD0 (Rust strings cannot hold
   them), so two different lone surrogates compare equal and a genuine U+FDD0 passed to
   `$encodeUrl*` raises `D3140`.
+* Characters outside the Basic Multilingual Plane (emoji) stay whole where jsonata-js works on
+  UTF-16 code units: `$split("a😀b", "")` gives `["a","😀","b"]` (js: the two surrogate halves
+  as separate strings), and regex `.` matches the whole character (js: one match per half).
+  Rust strings cannot hold a lone surrogate, so the halves cannot be produced; `$length` and
+  `$substring` count code points in both (`tests/regressions.rs`,
+  `astral_characters_stay_whole`).
 * Errors carry the call-site position when the callee did not set one; jsonata additionally
   overwrites positions on the way out. Positions are not part of the conformance check, so they
   can differ from jsonata-js; codes and message texts are checked. Many errors raised inside
@@ -297,5 +303,6 @@ executable at once), and the memory is still freed by `Jit::drop` with the `Expr
 
 Tests: `tests/jit.rs` compares JIT, closures and the reference compiler over about 1,800 expression
 / input pairs incl. deopt cases, dictionary-mode objects, shape changes and concurrent use; the
-official suite runs in JIT mode with `J2R_CRANELIFT=1`. They have run on Windows x86_64 and, in Linux
-containers, on x86_64 (glibc, musl) and aarch64 under QEMU (`test-results.md`); not on macOS.
+official suite runs in JIT mode with `J2R_CRANELIFT=1`. They have run on Windows x86_64, on Linux x86_64
+(GitHub-hosted, and glibc and musl in local containers), on aarch64 under QEMU and on macOS arm64
+(GitHub-hosted) (`test-results.md`).

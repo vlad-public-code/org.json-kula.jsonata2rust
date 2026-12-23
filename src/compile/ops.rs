@@ -212,10 +212,8 @@ fn compare<'a>(op: BinaryOp, l: Value<'a>, r: Value<'a>, pos: usize) -> Result<V
     }
     let ord = match (l, r) {
         (Value::Undefined, _) | (_, Value::Undefined) => return Ok(Value::Undefined),
-        (Value::Number(a), Value::Number(b)) => match a.partial_cmp(&b) {
-            Some(o) => Some(o),
-            None => None, // NaN: every comparison is false
-        },
+        // NaN: `None`, every comparison is false
+        (Value::Number(a), Value::Number(b)) => a.partial_cmp(&b),
         (Value::String(a), Value::String(b)) => Some(cmp_str(a.as_str(), b.as_str())),
         _ => {
             return Err(op_err("T2009", pos, name, &[("value", json_arg(l)), ("value2", json_arg(r))]));
@@ -528,13 +526,16 @@ pub fn array_code(items: Vec<(Code, bool)>, fl: u8) -> Code {
 /// n-ary `&`: `parts[i]` is an operand and the position of the `&` that consumes it (the first two
 /// share the innermost `&`). Evaluation and conversion follow the nested binary operators:
 /// operands 0 and 1 are both evaluated before either is converted, every later operand is
-/// evaluated then converted; the text is concatenated once.
+/// evaluated then converted; the text is concatenated once. The size cap (`D1015`) is checked on
+/// the running length after each `&`, so a result that is too large fails at the `&` that crosses
+/// the cap, before the later operands are evaluated, as with the nested operators.
 pub fn concat_n(parts: Vec<(Operand, usize)>) -> Code {
     code(move |ctx, input, fr| {
         let mut stack: [&str; 8] = [""; 8];
         let mut heap: bumpalo::collections::Vec<'_, &str> = bumpalo::collections::Vec::new_in(ctx.arena.bump());
         let n = parts.len();
         let parts_pos = parts[n - 1].1;
+        let mut total = 0usize;
         // straight-line form (perf-log 7th entry): operands 0 and 1 first, then one at a time
         let v0 = parts[0].0.get(ctx, input, fr)?;
         let v1 = parts[1].0.get(ctx, input, fr)?;
@@ -542,6 +543,10 @@ pub fn concat_n(parts: Vec<(Operand, usize)>) -> Code {
             ($j:expr, $v:expr, $pos:expr) => {{
                 let v = $v;
                 let s = if v.is_undefined() { "" } else { string_of(ctx, v).map_err(|e| with_pos(e, $pos, "&"))? };
+                total = total.saturating_add(s.len());
+                if $j >= 1 && total > crate::runtime::ctx::MAX_STRING_BYTES {
+                    ctx.check_output(total, "&").map_err(|e| with_pos(e, $pos, "&"))?;
+                }
                 if n <= 8 {
                     stack[$j] = s;
                 } else {
@@ -556,7 +561,6 @@ pub fn concat_n(parts: Vec<(Operand, usize)>) -> Code {
             put!(i, v, *pos);
         }
         let parts: &[&str] = if n <= 8 { &stack[..n] } else { &heap };
-        let total = parts.iter().fold(0usize, |t, p| t.saturating_add(p.len()));
         ctx.check_output(total, "&").map_err(|e| with_pos(e, parts_pos, "&"))?;
         if ctx.arena.is_str_tail(parts[0]) {
             // `$acc & x & y` accumulating: extend the string built last in place,

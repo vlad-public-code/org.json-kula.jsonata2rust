@@ -123,8 +123,8 @@ fn analyse_picture(picture: &str) -> Result<Vec<Part>> {
                 m.has_width = true;
                 m.width_min = width_of(&min);
                 m.width_max = max.as_deref().and_then(width_of);
-                if m.width_min.map_or(false, |w| w > MAX_PICTURE_WIDTH)
-                    || m.width_max.map_or(false, |w| w > MAX_PICTURE_WIDTH)
+                if m.width_min.is_some_and(|w| w > MAX_PICTURE_WIDTH)
+                    || m.width_max.is_some_and(|w| w > MAX_PICTURE_WIDTH)
                 {
                     // the formatted component would be that wide: an output-size limit (D1015)
                     return Err(crate::error::JsonataError::with_args(
@@ -798,8 +798,8 @@ fn parse_date_time(timestamp: &str, picture: &str, now_ms: i64) -> Result<Option
     Ok(Some(millis))
 }
 
-/// ISO 8601 timestamp (as accepted by the reference regex) to epoch millis; NaN when `Date.parse`
-/// would reject it. Timestamps without an offset are taken as UTC.
+/// ISO 8601 timestamp (as accepted by the reference regex) to epoch millis, as V8's `Date.parse`
+/// gives it (NaN when it would reject it). Timestamps without an offset are taken as UTC.
 fn parse_iso(ts: &str) -> Option<f64> {
     use std::sync::OnceLock;
     static RE: OnceLock<regex::Regex> = OnceLock::new();
@@ -814,7 +814,9 @@ fn parse_iso(ts: &str) -> Option<f64> {
     let year = n(1)?;
     let month = n(2).unwrap_or(1);
     let day = n(3).unwrap_or(1);
-    if !(1..=12).contains(&month) || day < 1 || day > days_in_month(year, month) {
+    // V8's `Date.parse` accepts any day from 1 to 31 and rolls a day past the end of the month
+    // over into the next one ("2018-02-30" is 2018-03-02; `days_from_civil` is linear in the day)
+    if !(1..=12).contains(&month) || !(1..=31).contains(&day) {
         return Some(f64::NAN);
     }
     let (h, mi, s) = (n(4).unwrap_or(0), n(5).unwrap_or(0), n(6).unwrap_or(0));

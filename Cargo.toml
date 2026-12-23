@@ -29,7 +29,7 @@ exclude = [
 conformance-tests = []
 default = ["serde_json"]
 serde_json = ["dep:serde_json", "dep:serde"]
-# Opt-in native code generation through Cranelift (`CompileOptions::use_cranelift`). Needs Rust 1.97
+# Opt-in native code generation through Cranelift (`CompileOptions::with_cranelift(true)`). Needs Rust 1.97
 # (the MSRV of the Cranelift crates); without the feature the option is accepted and ignored.
 cranelift = ["dep:cranelift-codegen", "dep:cranelift-frontend", "dep:cranelift-module", "dep:cranelift-jit", "dep:cranelift-native"]
 

@@ -2,8 +2,8 @@
 
 Allocation figures and footprints: measured **2026-12-20** on the final tree (after the hardening passes of 2026-12-19 / 20), with
 `cargo test --release --features conformance-tests,cranelift --test memory -- --nocapture --test-threads=1`. Thread-safety
-stress results: 2026-12-20 (the `threads` target passes, see `test-results.md`); the Miri run of the thread tests
-dates from 2026-11-14 and has not been repeated since. Tests: `tests/threads.rs` (thread safety) and
+stress results: 2026-12-20 (the `threads` target passes, see `test-results.md`); the thread tests ran under Miri
+on 2026-11-14, in a Linux container on 2026-12-21, and run in the CI Miri job. Tests: `tests/threads.rs` (thread safety) and
 `tests/memory.rs` (allocation and footprint, its own test binary with a counting global allocator). Both assert
 bounds, so regressions fail the build. Current guarantees for users: README sections "Limits", "Untrusted
 expressions" and "Thread safety".
@@ -110,10 +110,10 @@ The `runtime::` unit tests were also run under Miri then. The whole set is slow 
 regex and date/time tests, and three numeric built-in tests failed under Miri for reasons not
 related to `unsafe` (not investigated). The CI Miri job therefore runs only the unit tests of the
 modules that hold `unsafe` (`runtime::tests`, `runtime::arena`, `runtime::shape`, `runtime::value`)
-plus the thread tests. **The code added on 2026-12-19 / 20 (in-place arena extension, pending tail
-calls, the caught allocation panic, the shape-pointer cache, `Document::shrink_to_fit`) has been
-audited by reading but not yet run under Miri**; the CI job will cover the arena and shape parts
-when it first runs.
+plus the thread tests. Of the code added on 2026-12-19 / 20, the in-place arena extension has unit
+tests in `runtime::arena::tests` (forks, self-append, growth, the exact-size fallback) that this job
+runs; the pending tail calls, the caught allocation panic, the shape-pointer cache and
+`Document::shrink_to_fit` were audited by reading and are not targeted by a Miri test.
 
 ThreadSanitizer is not available for the `x86_64-pc-windows-msvc` target used here. On Linux,
 `RUSTFLAGS=-Zsanitizer=thread cargo +nightly test -Zbuild-std --target x86_64-unknown-linux-gnu

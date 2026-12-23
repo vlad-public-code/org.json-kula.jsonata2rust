@@ -7,6 +7,15 @@ use std::time::{Duration, Instant};
 
 const CHILD_ENV: &str = "J2R_SECURITY_CHILD";
 
+/// Upper bound for a wall-clock check of `secs` seconds in an optimised build: 10 times that in a
+/// debug build, and multiplied by `J2R_TEST_TIME_SCALE` (a whole number, default 1) for slow or
+/// shared machines. The checks catch work that does not stop (a missing limit poll, quadratic
+/// behaviour), which takes far longer than any of these bounds.
+fn time_bound(secs: u64) -> Duration {
+    let scale: u64 = std::env::var("J2R_TEST_TIME_SCALE").ok().and_then(|s| s.parse().ok()).unwrap_or(1).max(1);
+    Duration::from_secs(secs * scale * if cfg!(debug_assertions) { 10 } else { 1 })
+}
+
 /// Run `body` in a child process (this binary, filtered to `test_name`); fail if the child
 /// fails, crashes or does not run the test.
 fn isolated(test_name: &str, body: impl FnOnce()) {
@@ -54,7 +63,7 @@ fn assert_limited(name: &str, r: std::result::Result<String, String>, took: Dura
         Ok(s) => assert!(s.len() < 1 << 20, "{name}: {} bytes", s.len()),
     }
     // the deadline is 2 s; allow for a slow machine and the walkers' clock granularity
-    assert!(took < Duration::from_secs(10), "{name}: took {took:?}");
+    assert!(took < time_bound(10), "{name}: took {took:?}");
 }
 
 // ---- values that share sub-values ----
@@ -83,7 +92,7 @@ fn dag_values_respect_limits() {
         let err = e.compile_with(&format!("{}-$d)", dag("1", 40)), opts()).unwrap().evaluate_json("{}").unwrap_err();
         assert!(err.code == "D1002" || LIMIT_CODES.contains(&err.code.as_str()), "{}", err.code);
         assert!(err.message.len() < 4096, "{} bytes", err.message.len());
-        assert!(t.elapsed() < Duration::from_secs(10));
+        assert!(t.elapsed() < time_bound(10), "{:?}", t.elapsed());
     });
 }
 
@@ -93,7 +102,7 @@ fn shared_values_compare_by_identity() {
     let e = Engine::new();
     let t = Instant::now();
     assert_eq!(eval_with(&e, &format!("{}$d = $d)", dag("1", 60)), CompileOptions::default()).unwrap(), "true");
-    assert!(t.elapsed() < Duration::from_secs(5));
+    assert!(t.elapsed() < time_bound(5), "{:?}", t.elapsed());
     // NaN is never equal to itself, shared or not
     let nan = "($n := $number('1') / 0 - $number('1') / 0; [$n])";
     let _ = eval_with(&e, nan, CompileOptions::default());
@@ -219,7 +228,7 @@ fn compile_scales_linearly_in_block_variables() {
     let src = format!("({}1)", (0..100_000).map(|i| format!("$v{i}:=1;")).collect::<String>());
     let t = Instant::now();
     assert_eq!(e.compile(&src).unwrap().evaluate_json("{}").unwrap(), "1");
-    assert!(t.elapsed() < Duration::from_secs(10), "{:?}", t.elapsed());
+    assert!(t.elapsed() < time_bound(10), "{:?}", t.elapsed());
 }
 
 #[test]

@@ -1,7 +1,7 @@
 # Test results
 
-Results of the test suites of this repository **as of 2026-12-20** (counts updated for the changes of 2026-12-21, see
-the end of this page), measured with rustc 1.97.1 (release profile,
+Results of the test suites of this repository **as of 2026-12-20** (counts updated for the changes of 2026-12-21 and
+2026-12-23, see the end of this page), measured with rustc 1.97.1 (release profile,
 `lto = "fat"`) on Windows 11 x86_64, on the final tree after the performance passes and the seven
 hardening passes that followed them (`perf-log.md`). Every command below is the exact command that produced the row and the one CI
 runs (`.github/workflows/ci.yml`).
@@ -17,12 +17,12 @@ conformance target), except where a second figure is given.
 | suite | what it checks | tests | result |
 |---|---|---|---|
 | official JSONata suite (jsonata 2.2.2) | 102 groups, 1,686 cases, each run from a `Document` and from a `serde_json::Value` | 1,686 cases (6 tests) | **1,686 / 1,686** (0 fail, 0 panic, 0 timeout, 0 unsupported, 0 crash) |
-| official suite with `use_cranelift` | the same, every expression compiled with the Cranelift option (`J2R_CRANELIFT=1`) | 1,686 cases (6 tests) | **1,686 / 1,686** |
-| unit tests (`--lib`) | lexer, parser, optimizer, value layer, arena, shapes, built-ins, date/time, number formatting, regex translation; with `cranelift` also the JIT layout probe, code-generation panic handling and the single finalization of an expression's kernels | 92 (+1 ignored); **97 (+1 ignored)** with `cranelift` | pass (the ignored one is the `ingest_throughput` benchmark) |
-| `differential` | every fused / specialised evaluation path against the generic reference compiler (`compile_reference`) | 3 tests, about 750 expressions x 28 inputs (21,084 comparisons on 2026-12-21; the test prints the exact count), plus a test that shadows `$exists` / `$not` / `$boolean` / `$contains` at run time inside path predicates | pass |
-| `jit` | Cranelift kernels against the closure path and the reference compiler, incl. deopt cases (NaN, strings, nested arrays, foreign input, missing fields, dictionary-mode objects, shadowed built-ins, concurrent use); the target is empty without the `cranelift` feature | 17 (with `cranelift`) | pass |
+| official suite with `with_cranelift(true)` | the same, every expression compiled with the Cranelift option (`J2R_CRANELIFT=1`) | 1,686 cases (6 tests) | **1,686 / 1,686** |
+| unit tests (`--lib`) | lexer, parser, optimizer, value layer, arena, shapes, built-ins, date/time, number formatting, regex translation; with `cranelift` also the JIT layout probe, code-generation panic handling and the single finalization of an expression's kernels | 94 (+1 ignored); **99 (+1 ignored)** with `cranelift` | pass (the ignored one is the `ingest_throughput` benchmark) |
+| `differential` | every fused / specialised evaluation path against the generic reference compiler (`compile_reference`) | 3 tests, about 810 expressions x 33 inputs (26,730 comparisons on 2026-12-23; the test prints the exact count), plus a test that shadows `$exists` / `$not` / `$boolean` / `$contains` at run time inside path predicates | pass |
+| `jit` | Cranelift kernels against the closure path and the reference compiler, incl. deopt cases (NaN, strings, nested arrays, foreign input, missing fields, dictionary-mode objects, shadowed built-ins, concurrent use); the target is empty without the `cranelift` feature | 18 (with `cranelift`) | pass |
 | `evaluator` | the public API, bindings, native functions, limits, errors, native-stack guard | 13 | pass |
-| `regressions` | regression tests: panics, engine mixing, arity, regex translation, deep inputs and limits (compiler, value layer, built-ins, JIT) | 51 | pass |
+| `regressions` | regression tests: panics, engine mixing, arity, regex translation, deep inputs and limits (compiler, value layer, built-ins, JIT) | 52 | pass |
 | `security` | hostile expressions and inputs: shared-substructure values, single built-ins past the arena limit, nested `$eval`, compile-time bounds, picture strings, untrusted preset, re-entrancy, natives returning foreign values (abort-type cases in a child process) | 22 | pass |
 | `frontend_suite` | front-end golden file (`tests/frontend_golden.jsonl`): parse trees and error codes | 3 | pass |
 | `threads` | thread safety: 16 threads x thousands of iterations, golden comparison, deadlock watchdog | 11 | pass |
@@ -72,21 +72,39 @@ J2R_COMPARE_CRATES=1 cargo test --release --features conformance-tests --test me
 Do not run a bare `cargo test --features conformance-tests` (all targets) on a small machine anyway: the benchmark
 harness and the other crates build as well. `crates_conformance` without arguments only prints its usage.
 
+A few tests of `regressions` and `security` check wall-clock bounds (seconds; they catch work that does not stop,
+such as a missing limit poll). The bounds are 10 times larger in a debug build, and `J2R_TEST_TIME_SCALE=<n>`
+multiplies them by `n` on a slow or shared machine.
+
 ## Tested platforms
 
 The results above the section "Linux (Podman) verification" come from **Windows 11 x86_64** (MSVC). On
 2026-12-21 the jobs of the CI workflow were also run **locally in Linux containers** (Podman, see
 [the section below](#linux-podman-verification-2026-12-21)): x86_64 glibc, x86_64 musl and aarch64 glibc under
 QEMU user-mode emulation, plus the MSRV checks, Miri and `cargo-deny`. All pass, with the same counts as on Windows.
-The GitHub workflow itself **has still not run** (the project has not been pushed to a repository).
+The workflow runs on GitHub-hosted runners (see [the section below](#github-actions-2026-12-23)).
 
 | platform | status |
 |---|---|
-| Windows 11 x86_64 (MSVC) | every suite, both official-suite modes (this page) |
-| Linux x86_64, glibc (Debian container) | every CI job: quick set, Cranelift set, doc tests, fmt, clippy, rustdoc, examples, MSRV, Miri, `cargo-deny`, package |
-| Linux x86_64, musl (static target) | build; the whole Cranelift test set; official suite 1,686 / 1,686 with and without Cranelift |
-| Linux aarch64, glibc (QEMU emulation, not real hardware) | build; the whole Cranelift test set (unit, jit, memory, threads, differential, regressions, security, evaluator, front end, cross-port); official suite 1,686 / 1,686 with and without Cranelift (the layout probe passes, the aarch64 kernels run) |
-| macOS (x86_64 or arm64), Windows on ARM, Android, the BSDs | **not run** (macOS stack-bounds code and `MAP_JIT` path never executed; the BSD branch never compiled) |
+| Windows 11 x86_64 (MSVC) | every suite, both official-suite modes (this page); on GitHub (`windows-latest`) the `test` and `cranelift` jobs pass |
+| Linux x86_64, glibc | every CI job passes on GitHub (`ubuntu-latest`); also in a local Debian container: quick set, Cranelift set, doc tests, fmt, clippy, rustdoc, examples, MSRV, Miri, `cargo-deny`, package |
+| Linux x86_64, musl (static target) | build; the whole Cranelift test set; official suite 1,686 / 1,686 with and without Cranelift (local container) |
+| Linux aarch64, glibc (QEMU emulation, not real hardware) | build; the whole Cranelift test set (unit, jit, memory, threads, differential, regressions, security, evaluator, front end, cross-port); official suite 1,686 / 1,686 with and without Cranelift (the layout probe passes, the aarch64 kernels run; local container) |
+| macOS arm64 (GitHub `macos-latest`, informational) | the `cranelift` job passed once (2026-12-23): the whole Cranelift set incl. the official suite with `J2R_CRANELIFT=1`, so the aarch64 kernels under `MAP_JIT` and the macOS stack-bounds code ran; the `test` job (default mode) has not run there: no hosted macOS runner picked it up |
+| macOS x86_64, Windows on ARM, Android, the BSDs | **not run** (the BSD branch never compiled) |
+
+## GitHub Actions, 2026-12-23
+
+The workflow (`.github/workflows/ci.yml`) runs on every push to `main`. In the run of 2026-12-23 every Linux and
+Windows job passed: `fmt`, `clippy`, `doc`, `msrv` (1.85.0), `msrv-cranelift` (1.97.0), `deny`, `miri`, `test` and
+`cranelift` on `ubuntu-latest` and `windows-latest`. The macOS jobs live in their own workflow
+(`.github/workflows/macos.yml`, same commands as `ci.yml`, also runnable by hand): hosted macOS arm64 runners are not
+always available ("The job was not acquired by Runner of type hosted"), which must not turn the main workflow red.
+In that run (when the macOS jobs were still part of `ci.yml`) `cranelift (macos-latest)` (image `macos-26-arm64`) passed with unit 97 + 1
+ignored, conformance 6, differential 3, evaluator 13, frontend 3, jit 17, memory 30, regressions 51, security 22,
+threads 11, cross_port 1 (the tree before the changes of 2026-12-23), and `test (macos-latest)` was never picked up
+by a runner; the run's overall status was "failure" because of that job alone. In the previous run neither macOS
+job got a runner (2026-12-22; the first run, 2026-12-21, stopped at a YAML error in the workflow).
 
 ## Linux (Podman) verification, 2026-12-21
 
@@ -191,7 +209,7 @@ not the memory model or the instruction cache of a real core), Android, the BSDs
 | check | result (2026-12-20) |
 |---|---|
 | `cargo fmt --all -- --check` | clean |
-| `cargo clippy --all-targets --features conformance-tests,cranelift -- -D clippy::correctness -D clippy::suspicious` (the CI gate) | no errors; style warnings remain (38 in the library on 2026-12-21; the Cranelift `*_imm` deprecation warnings are gone) |
+| `cargo clippy --all-targets --features conformance-tests,cranelift -- -D clippy::correctness -D clippy::suspicious -D clippy::undocumented_unsafe_blocks` (the CI gate) | no errors; style warnings remain (30 in the library on 2026-12-23) |
 | `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --features cranelift` | clean |
 | `cargo build --no-default-features` and `cargo build` | build, no warnings |
 | `cargo +1.85 check --lib --locked` (with and without default features), `cargo +1.97 check --lib --locked --features cranelift` | pass on 2026-12-21 in Linux containers (`rust:1.85.0`, `rust:1.97.0`), see below |
@@ -216,3 +234,16 @@ twice, after the `fancy-regex` upgrade and again on the final tree: the test com
 `J2R_CRANELIFT=1` mode, `cargo build` with and without default features, fmt, the clippy gate, doc tests and
 rustdoc with `-D warnings`. They were not re-run in the Linux containers; `fancy-regex` 0.21 needs Rust 1.66, below
 the MSRV.
+
+### Changes of 2026-12-23
+
+`$count` over a filter that keeps exactly one item that is an array (that result is the array itself) now counts the
+array's items in the fused and Cranelift paths too; new differential inputs with arrays of arrays (33 inputs, 26,730
+comparisons), a JIT test of the same shapes, unit tests of the arena's in-place extension (in the Miri filter),
+`$toMillis` rolling a day past the end of the month over as V8 does, a test pinning the whole-character treatment of
+emoji (`docs/design.md`, deviations), scaled wall-clock bounds, `RegexData` without public regex-engine types. Checked
+on Windows with: the Cranelift test set without `J2R_CRANELIFT` (unit 99 + 1 ignored, jit 18, differential 3,
+regressions 52, evaluator 13, frontend 3, memory 30, threads 11, cross_port 1, security 22), unit 94 + 1 ignored
+without `cranelift`, the official suite 1,686 / 1,686 in default and `J2R_CRANELIFT=1` mode, doc tests 14,
+`cargo fmt --check`, the clippy gate (now also `-D clippy::undocumented_unsafe_blocks`), rustdoc with `-D warnings`,
+`cargo build` with and without default features, the examples, and `cargo test --no-run` over all targets.
