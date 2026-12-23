@@ -1,0 +1,40 @@
+name: macOS
+
+# The same two test jobs as ci.yml, on a hosted macOS arm64 runner. They live in their own
+# workflow because hosted macOS runners are sometimes not available at all ("The job was not
+# acquired by Runner of type hosted"), and that must not turn the main CI workflow red.
+# Re-run this workflow from the Actions tab when that happens.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTDOCFLAGS: "-D warnings"
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --release --features conformance-tests --lib --test conformance --test differential --test evaluator --test regressions --test security --test frontend_suite --test threads --test memory --test cross_port
+      - run: cargo test --release --features conformance-tests --doc
+
+  cranelift:
+    # macos-latest is arm64: the aarch64 kernels and the MAP_JIT executable-memory path.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --release --features conformance-tests,cranelift --lib --test conformance --test differential --test evaluator --test regressions --test security --test frontend_suite --test threads --test memory --test cross_port --test jit
+        env:
+          J2R_CRANELIFT: "1"

@@ -9,8 +9,7 @@ on:
 permissions:
   contents: read
 
-# Third-party actions are referenced by tag. TODO: pin them to full commit SHAs (and let
-# Dependabot update them); the SHAs were not available when this was written.
+# Third-party actions are referenced by their release tags (not by commit SHA).
 
 env:
   CARGO_TERM_COLOR: always
@@ -34,18 +33,18 @@ jobs:
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
-      # stable is >= 1.97, so the `cranelift` feature (and with it the `jit` module) is linted too
-      - run: cargo clippy --all-targets --features conformance-tests,cranelift -- -D clippy::correctness -D clippy::suspicious
+      # stable is >= 1.97, so the `cranelift` feature (and with it the `jit` module) is linted too;
+      # every `unsafe` block and impl needs a `// SAFETY:` comment
+      - run: cargo clippy --all-targets --features conformance-tests,cranelift -- -D clippy::correctness -D clippy::suspicious -D clippy::undocumented_unsafe_blocks
 
   test:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # macOS runs in its own workflow (macos.yml): hosted macOS runners are sometimes not
+        # available at all, which must not turn this workflow red.
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    # macOS is informational: hosted macOS arm64 runners are sometimes not available at all
-    # ("job was not acquired by Runner"), which must not turn the whole workflow red.
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -62,14 +61,12 @@ jobs:
   cranelift:
     # the opt-in native kernels (feature `cranelift`, needs Rust 1.97): the command of
     # docs/test-results.md, with every suite expression compiled with the Cranelift option.
-    # macos-latest is arm64 (aarch64 kernels, MAP_JIT): never run so far, see docs/test-results.md.
+    # macOS (arm64: aarch64 kernels, MAP_JIT) is in macos.yml; results per platform in docs/test-results.md.
     runs-on: ${{ matrix.os }}
-    # macOS is informational, as in the `test` job.
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
