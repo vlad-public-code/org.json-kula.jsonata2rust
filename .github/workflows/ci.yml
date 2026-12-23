@@ -43,6 +43,9 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    # macOS is informational: hosted macOS arm64 runners are sometimes not available at all
+    # ("job was not acquired by Runner"), which must not turn the whole workflow red.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -61,6 +64,8 @@ jobs:
     # docs/test-results.md, with every suite expression compiled with the Cranelift option.
     # macos-latest is arm64 (aarch64 kernels, MAP_JIT): never run so far, see docs/test-results.md.
     runs-on: ${{ matrix.os }}
+    # macOS is informational, as in the `test` job.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
