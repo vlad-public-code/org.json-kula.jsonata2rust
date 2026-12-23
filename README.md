@@ -283,7 +283,7 @@ containers (Podman):
 | Linux x86_64, glibc | every CI job passes on GitHub (`ubuntu-latest`): tests, Cranelift tests, doc tests, fmt, clippy, rustdoc, MSRV 1.85 / 1.97, Miri, `cargo-deny`; also run in a local container, same counts as on Windows |
 | Linux x86_64, musl | build; the Cranelift test set; official suite 1,686 / 1,686 with and without Cranelift (local container) |
 | Linux aarch64, glibc, **under QEMU emulation** | build; the Cranelift test set (unit, jit, memory, threads, differential, regressions, security, ...); official suite 1,686 / 1,686 with and without Cranelift (the aarch64 kernels run; local container) |
-| macOS arm64 (GitHub `macos-latest`) | informational jobs: the Cranelift test set passed (official suite with `J2R_CRANELIFT=1`, jit, native-stack guard tests); the default-mode `test` job has not run, because no hosted macOS runner picked it up |
+| macOS arm64 (GitHub-hosted `macos-latest`) | both jobs of the `macOS` workflow passed: the default test set and the Cranelift test set (official suite with `J2R_CRANELIFT=1`, jit, native-stack guard tests); hosted macOS runners are sometimes unavailable, so these jobs are a separate workflow |
 | macOS x86_64, Windows on ARM, Android, the BSDs | **not tested** |
 
 Details, commands and limits:

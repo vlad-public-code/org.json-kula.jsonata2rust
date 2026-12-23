@@ -90,21 +90,24 @@ The workflow runs on GitHub-hosted runners (see [the section below](#github-acti
 | Linux x86_64, glibc | every CI job passes on GitHub (`ubuntu-latest`); also in a local Debian container: quick set, Cranelift set, doc tests, fmt, clippy, rustdoc, examples, MSRV, Miri, `cargo-deny`, package |
 | Linux x86_64, musl (static target) | build; the whole Cranelift test set; official suite 1,686 / 1,686 with and without Cranelift (local container) |
 | Linux aarch64, glibc (QEMU emulation, not real hardware) | build; the whole Cranelift test set (unit, jit, memory, threads, differential, regressions, security, evaluator, front end, cross-port); official suite 1,686 / 1,686 with and without Cranelift (the layout probe passes, the aarch64 kernels run; local container) |
-| macOS arm64 (GitHub `macos-latest`, informational) | the `cranelift` job passed once (2026-12-23): the whole Cranelift set incl. the official suite with `J2R_CRANELIFT=1`, so the aarch64 kernels under `MAP_JIT` and the macOS stack-bounds code ran; the `test` job (default mode) has not run there: no hosted macOS runner picked it up |
+| macOS arm64 (GitHub-hosted `macos-latest`, workflow `macOS`) | both jobs passed (2026-12-23, commit `b265b61`): `test` (default mode) and `cranelift` (the whole Cranelift set incl. the official suite with `J2R_CRANELIFT=1`), so the aarch64 kernels under `MAP_JIT` and the macOS stack-bounds code ran |
 | macOS x86_64, Windows on ARM, Android, the BSDs | **not run** (the BSD branch never compiled) |
 
 ## GitHub Actions, 2026-12-23
 
-The workflow (`.github/workflows/ci.yml`) runs on every push to `main`. In the run of 2026-12-23 every Linux and
-Windows job passed: `fmt`, `clippy`, `doc`, `msrv` (1.85.0), `msrv-cranelift` (1.97.0), `deny`, `miri`, `test` and
-`cranelift` on `ubuntu-latest` and `windows-latest`. The macOS jobs live in their own workflow
-(`.github/workflows/macos.yml`, same commands as `ci.yml`, also runnable by hand): hosted macOS arm64 runners are not
-always available ("The job was not acquired by Runner of type hosted"), which must not turn the main workflow red.
-In that run (when the macOS jobs were still part of `ci.yml`) `cranelift (macos-latest)` (image `macos-26-arm64`) passed with unit 97 + 1
-ignored, conformance 6, differential 3, evaluator 13, frontend 3, jit 17, memory 30, regressions 51, security 22,
-threads 11, cross_port 1 (the tree before the changes of 2026-12-23), and `test (macos-latest)` was never picked up
-by a runner; the run's overall status was "failure" because of that job alone. In the previous run neither macOS
-job got a runner (2026-12-22; the first run, 2026-12-21, stopped at a YAML error in the workflow).
+Two workflows run on every push to `main`.
+
+* `.github/workflows/ci.yml`: in the run on commit `b265b61` (2026-12-23) all 12 jobs passed: `fmt`, `clippy`
+  (also denying undocumented `unsafe` blocks), `doc`, `msrv` (1.85.0), `msrv-cranelift` (1.97.0), `deny`, `miri`,
+  and `test` and `cranelift` on `ubuntu-latest` and `windows-latest`.
+* `.github/workflows/macos.yml`: the same two test jobs on a hosted macOS arm64 runner (`macos-latest`); both
+  passed in the run on commit `b265b61`, the first time the default-mode tests ran on macOS. They are a separate
+  workflow because hosted macOS runners are sometimes not available ("The job was not acquired by Runner of type
+  hosted"): while they were part of `ci.yml` that turned the main run red even though every other job passed
+  (runs of 2026-12-22 and 2026-12-23; a job-level `continue-on-error` did not prevent it). If a macOS run is
+  cancelled for lack of a runner, re-run that workflow from the Actions tab.
+
+The first run (2026-12-21) stopped at a YAML error in the workflow file.
 
 ## Linux (Podman) verification, 2026-12-21
 
@@ -171,8 +174,8 @@ was found and nothing had to be changed.
 | musl (`x86_64-unknown-linux-musl`) | builds; the whole Cranelift set with `J2R_CRANELIFT=1` (unit 97 + 1, conformance 6, jit 17, memory 30, threads 11, differential 2, regressions 51, security 22, evaluator 13, frontend 3, cross_port 1); official suite 1,686 / 1,686 in both modes (12 min) |
 | aarch64 (QEMU, `rust:1.100.1` arm64) | `cargo build --features cranelift`: no warnings; the whole Cranelift set with `J2R_CRANELIFT=1` (unit 97 + 1 ignored incl. the new one-finalize and unbound-entry tests, conformance 6, jit 17, memory 30, threads 11, differential 2, regressions 51, security 22, evaluator 13, frontend 3, cross_port 1); official suite 1,686 / 1,686 with Cranelift and without (21 min). So the late-bound kernel entry points and the `_s` / `_u` builders also hold on aarch64 |
 
-Not covered by this run: macOS (both architectures, including the `MAP_JIT` path of the kernels and the
-macOS stack-bounds code), Windows on ARM, real aarch64 hardware (QEMU user mode emulates the instruction set,
+Not covered by these local container runs: macOS (it runs on GitHub, see above; macOS x86_64 has not been run at
+all), Windows on ARM, real aarch64 hardware (QEMU user mode emulates the instruction set,
 not the memory model or the instruction cache of a real core), Android, the BSDs, 32-bit and big-endian targets
 (the JIT turns itself off there by design), and the GitHub-hosted runners themselves (actions, caching, the
 `cargo-deny-action` image).

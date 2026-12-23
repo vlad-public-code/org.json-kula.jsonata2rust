@@ -111,7 +111,7 @@ development snapshots (that history is in `docs/perf-log.md` and `docs/decisions
   outside the BMP kept whole by `$split(s, "")` and regex `.`, regex case folding, error positions, a
   few orderings) are listed in `docs/design.md`, section 8.
 - Tested on Windows x86_64 and Linux x86_64 (GitHub-hosted CI and locally), locally in Linux
-  containers on musl and on aarch64 under QEMU emulation, and the Cranelift test set on macOS arm64
-  (GitHub-hosted, informational); macOS x86_64 and Windows on ARM have not been tested
+  containers on musl and on aarch64 under QEMU emulation, and the default and Cranelift test sets on macOS
+  arm64 (GitHub-hosted); macOS x86_64 and Windows on ARM have not been tested
   (`docs/test-results.md`).
 - Minimum supported Rust version 1.85 (1.97 with the `cranelift` feature).
