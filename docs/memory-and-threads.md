@@ -38,6 +38,11 @@ Fixture: an `orders` document, each order
 
 ## 1. Thread safety
 
+The full contract (types, every lock and per-thread cache, the non-blocking guarantee), the
+numbered requirements and the matrix of `tests/concurrency.rs` (60 cases) are in
+[thread-safety.md](thread-safety.md); this section keeps the overview and the stress tests of
+`tests/threads.rs`.
+
 ### Guarantees (SPEC D12)
 
 | type | `Send` | `Sync` | note |

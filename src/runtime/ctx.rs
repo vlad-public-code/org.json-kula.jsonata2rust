@@ -212,6 +212,20 @@ pub(crate) struct PendingTail<'a> {
 
 /// Per-evaluation context. Only the evaluator creates one (native functions receive `&mut Ctx`);
 /// its internal state is crate-private because function values cache frames per evaluation.
+///
+/// A `Ctx` is neither `Send` nor `Sync`: it stays on the thread of its evaluation, so a function
+/// value is never called from another thread. A native that hands it to another thread does not
+/// compile:
+///
+/// ```compile_fail,E0277
+/// use jsonata2rust::{api::Ctx, error::Result, Value};
+/// fn native<'x>(ctx: &mut Ctx<'x>, _args: &[Value<'x>]) -> Result<Value<'x>> {
+///     std::thread::scope(|s| {
+///         s.spawn(move || ctx.now());
+///     });
+///     Ok(Value::Null)
+/// }
+/// ```
 pub struct Ctx<'a> {
     /// The evaluation arena all values are allocated in.
     pub arena: &'a Arena,

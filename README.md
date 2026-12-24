@@ -264,7 +264,8 @@ Cranelift mode (`--features cranelift`, `J2R_CRANELIFT=1`) unless stated:
 | `differential`: fused paths vs the reference closure compiler | pass (3 tests, 26,730 expression / input comparisons) |
 | `jit`: Cranelift kernels vs closures vs reference, incl. deopt cases (feature `cranelift`) | pass (18 tests) |
 | `regressions` (panics, engine mixing, arity, regex translation, deep inputs, limits), `security` (hostile expressions and inputs), `memory` (allocation counts, footprints, linear growth) | pass (52, 22, 30 tests; `memory` has 29 without `cranelift`) |
-| unit, evaluator, front end, threads, cross-port, doc tests | pass (99 + 1 ignored unit tests, 94 + 1 without `cranelift`; 13; 3; 11; 1; 14) |
+| `concurrency`: the thread-safety requirements of [docs/thread-safety.md](https://github.com/vlad-public-code/org.json-kula.jsonata2rust/blob/main/docs/thread-safety.md) (concurrent compile and evaluation, isolation, limits, drops, non-blocking) | pass (60 tests; 55 without `cranelift`) |
+| unit, evaluator, front end, threads, cross-port, doc tests | pass (99 + 1 ignored unit tests, 94 + 1 without `cranelift`; 13; 3; 11; 1; 20) |
 
 The page [docs/test-results.md](https://github.com/vlad-public-code/org.json-kula.jsonata2rust/blob/main/docs/test-results.md) lists every suite with its counts and the exact commands.
 **The official suite needs the `conformance-tests` feature**: `cargo test --release --features conformance-tests --test conformance`. A plain
@@ -431,18 +432,35 @@ The threat model, what is and is not treated as a vulnerability, and how to repo
 
 | type | `Send` | `Sync` | usage |
 |---|---|---|---|
-| `Engine` | yes | yes | one per process/tenant; cheap `Clone` (an `Arc`) |
-| `Expression` | yes | yes | compile once, share by `&`/`Arc`, evaluate from many threads |
+| `Engine` | yes | yes | one per process/tenant; cheap `Clone` (an `Arc`); compile, ingest and `register_function` from any thread |
+| `Expression` | yes | yes | compile once, share by `&`/`Arc`, evaluate from many threads at once |
 | `Document` | yes | yes | immutable; evaluated by many expressions and threads at once |
 | `Bindings` | yes | yes | share by reference |
+| `Value` (a result) | yes | yes | may be read by several threads while its `Scratch` stays borrowed |
 | `Scratch` | yes | **no** | one per worker thread, reused; may be moved between threads |
+| `Ctx` (inside a native) | **no** | **no** | stays on the thread of its evaluation |
+
+What concurrent use guarantees, each point checked by a test of `tests/concurrency.rs`:
+
+* results equal single-threaded results (also the whole differential corpus on 8 threads, both input kinds, the
+  reference compiler and the Cranelift kernels with deopts on some threads);
+* nothing leaks between evaluations: bindings, variables (also through `$eval`), `$now()` / `$millis()` (one value per
+  evaluation), the `$random` stream, limit state;
+* a limit, an error or a panic in a registered native affects only its own evaluation;
+* **non-blocking**: no lock is held while a registered native, `$eval`'d code or a regex callback runs, or across an
+  evaluation step, so a thread blocked inside a native or in a long evaluation does not delay other threads' compile,
+  ingest, evaluation (of the same `Expression` too), `$eval`, regex built-ins or `register_function`; a native may
+  re-enter the engine;
+* expressions, documents and engines may be dropped on any thread while other threads evaluate.
 
 Shared mutable state is internally synchronised: the engine's interner, shape table, native registry and `$eval`
 cache, a process-wide table of registered functions' signatures and the list of live engines; per-thread caches
-(shape transitions, stack bounds, `$toMillis` pictures) are pure caches; inline caches race benignly. Compiling and
-ingesting from many threads on one engine is supported. `tests/threads.rs` exercises all of this (16 threads x
-thousands of iterations, golden comparison, deadlock watchdog) and was run under Miri in reduced form (2026-11-14),
-see [docs/memory-and-threads.md](https://github.com/vlad-public-code/org.json-kula.jsonata2rust/blob/main/docs/memory-and-threads.md).
+(shape transitions, stack bounds, `$toMillis` pictures) are pure caches; inline caches race benignly. The contract,
+every lock with what it protects and how long it is held, the requirements and the test matrix are in
+[docs/thread-safety.md](https://github.com/vlad-public-code/org.json-kula.jsonata2rust/blob/main/docs/thread-safety.md).
+`tests/threads.rs` adds stress (16 threads x thousands of iterations, golden comparison, deadlock watchdog) and was
+run under Miri in reduced form, see
+[docs/memory-and-threads.md](https://github.com/vlad-public-code/org.json-kula.jsonata2rust/blob/main/docs/memory-and-threads.md).
 
 Documents and expressions used together must come from the same `Engine` (otherwise `D1040`).
 

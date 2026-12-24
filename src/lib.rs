@@ -108,8 +108,10 @@
 //! reuse it. Shared mutable state is internally synchronised: the engine's interner, shape
 //! table, native registry and `$eval` cache, the process-wide signature table of registered
 //! functions and the list of live engines; per-thread caches (shape transitions, stack bounds,
-//! `$toMillis` pictures) are pure caches. `$random` draws from a per-evaluation stream. See
-//! `docs/memory-and-threads.md`.
+//! `$toMillis` pictures) are pure caches. `$random` draws from a per-evaluation stream. No lock is
+//! held while a registered native function, `$eval`'d code or a regex callback runs, so a thread
+//! blocked in one never delays the others. See `docs/thread-safety.md` (contract, locks,
+//! requirements and their tests) and `docs/memory-and-threads.md`.
 //!
 //! ## Cargo features
 //!

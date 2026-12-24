@@ -51,9 +51,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       # The "quick set" of docs/test-results.md: unit, conformance (the official JSONata suite needs
       # feature `conformance-tests`), differential, evaluator, regressions, security, front end, threads,
-      # memory, cross-port and doc tests, in release mode like the benchmarks.
+      # concurrency (docs/thread-safety.md), memory, cross-port and doc tests, in release mode like the benchmarks.
       # (cargo refuses `--doc` together with other target options, so the doc tests are a second step)
-      - run: cargo test --release --features conformance-tests --lib --test conformance --test differential --test evaluator --test regressions --test security --test frontend_suite --test threads --test memory --test cross_port
+      - run: cargo test --release --features conformance-tests --lib --test conformance --test differential --test evaluator --test regressions --test security --test frontend_suite --test threads --test concurrency --test memory --test cross_port
       - run: cargo test --release --features conformance-tests --doc
       # `crates_conformance` only prints its usage without arguments; scoring the other crates is
       # slow and memory hungry and is run by hand (docs/conformance.md).
@@ -71,7 +71,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test --release --features conformance-tests,cranelift --lib --test conformance --test differential --test evaluator --test regressions --test security --test frontend_suite --test threads --test memory --test cross_port --test jit
+      - run: cargo test --release --features conformance-tests,cranelift --lib --test conformance --test differential --test evaluator --test regressions --test security --test frontend_suite --test threads --test concurrency --test memory --test cross_port --test jit
         env:
           J2R_CRANELIFT: "1"
 

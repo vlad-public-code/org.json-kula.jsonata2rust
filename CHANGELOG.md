@@ -71,6 +71,20 @@ development snapshots (that history is in `docs/perf-log.md` and `docs/decisions
 - An expression evaluated against a `Document` of another `Engine` fails with `D1040`.
 - `SECURITY.md`: threat model and guidance for untrusted expressions.
 
+### Thread safety
+
+- `Engine`, `Expression`, `Document`, `Bindings` and results (`Value`) are `Send + Sync`;
+  `Scratch` is `Send` but not `Sync`; `Ctx` is neither (compile-fail doc tests show the rejected
+  programs). The contract, every lock with what it protects and how long it is held, and the
+  numbered requirements are in `docs/thread-safety.md`.
+- No lock is held while a registered native, `$eval`'d code or a regex callback runs, or across an
+  evaluation step: a thread blocked inside a native, or in a long evaluation, does not delay other
+  threads' compile, ingest, evaluation (of the same expression too), `$eval` or
+  `register_function`; natives may re-enter the engine.
+- `register_function` publishes the new native generation with release ordering and `$eval` reads
+  it with acquire ordering, so a `$eval` that observes a re-registration also resolves the new
+  function (on weakly ordered CPUs it could otherwise cache the old resolution under the new key).
+
 ### Memory
 
 - Steady-state evaluation reuses the `Scratch`; 19 of the 24 expressions of the steady-state memory
@@ -89,7 +103,9 @@ development snapshots (that history is in `docs/perf-log.md` and `docs/decisions
   `jsonata` and `jsonata-core` crates (`--features conformance-tests` is required to run the suite against this
   crate).
 - Tests: differential (fast paths vs the reference compiler), evaluator, front-end, security,
-  regressions, thread-safety stress, memory with a counting allocator, JIT, cross-port.
+  regressions, thread-safety stress, the thread-safety requirements (`tests/concurrency.rs`: 60
+  cases, incl. threads blocked inside natives while others work), memory with a counting
+  allocator, JIT, cross-port.
   Counts and commands: `docs/test-results.md`.
 - Benchmarks against `jsonata-core` 2.3.4 (run of 2026-12-21 after perf-log entry 9: 8.55x
   geometric mean with closures, 12.52x with the Cranelift kernels, 31 cases; the family fixture

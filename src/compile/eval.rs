@@ -344,7 +344,8 @@ fn fn_eval<'a>(ctx: &mut Ctx<'a>, args: &[Value<'a>]) -> Result<Value<'a>> {
     if crate::lexer::may_have_lone_surrogate(text) {
         ctx.lone_surrogates = true;
     }
-    let gen = engine.ext.natives_gen.load(std::sync::atomic::Ordering::Relaxed);
+    // acquire: pairs with the release increment in `Engine::register_function`
+    let gen = engine.ext.natives_gen.load(std::sync::atomic::Ordering::Acquire);
     let cacheable = text.len() <= EVAL_CACHE_MAX_TEXT;
     let key = if cacheable { Some((text.to_string(), scope_id, entry_key(&ctx.limits, gen))) } else { None };
     let cached = match &key {

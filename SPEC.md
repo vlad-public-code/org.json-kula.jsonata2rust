@@ -232,6 +232,11 @@ Ported from the Java translator, where they were the largest measured wins:
   transitions, stack bounds, the walk-time budget and `$toMillis` picture plans
   (`docs/memory-and-threads.md`, section 1). `$now()`/`$millis()` read a clock value captured once per
   evaluation; `$random` uses a per-evaluation stream.
+- Non-blocking: locks guard only bounded table work (interner, shape table, native registry,
+  `$eval` cache lookups, the signature table) and are never held while a registered native,
+  `$eval`'d code or a regex callback runs, or across an evaluation step, so a blocked or long
+  evaluation never delays another thread. The contract, the list of locks and the numbered
+  requirements with their tests are in `docs/thread-safety.md` (`tests/concurrency.rs`).
 
 ### D13. Errors
 

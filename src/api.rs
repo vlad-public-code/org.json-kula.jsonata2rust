@@ -185,8 +185,10 @@ impl Engine {
         register_native_sig(nf, Some(signature))?;
         natives.insert(name.to_string(), nf);
         drop(natives);
-        // `$eval` entries resolved names against the old set of natives
-        self.inner.ext.natives_gen.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        // `$eval` entries resolved names against the old set of natives. Release, paired with the
+        // acquire load in `fn_eval`: a `$eval` that sees the new generation also sees the new
+        // native when it resolves names, so it never caches the old resolution under the new key
+        self.inner.ext.natives_gen.fetch_add(1, std::sync::atomic::Ordering::Release);
         Ok(())
     }
 }
@@ -210,6 +212,72 @@ impl Engine {
 /// itself allocates does). Before an evaluation with an arena limit, a scratch holding more than
 /// `max(max_arena_bytes, 16 MiB, its initial capacity)` starts over with a fresh arena, so one
 /// large evaluation does not pin memory on a worker that otherwise serves limited ones.
+///
+/// # Threads
+/// A `Scratch` may be moved to another thread (a worker pool can hand it on), and a result may be
+/// read by several threads while its `Scratch` stays borrowed:
+///
+/// ```
+/// use jsonata2rust::{Engine, Scratch};
+/// let engine = Engine::new();
+/// let expr = engine.compile("{'n': $count(a), 'a': a}").unwrap();
+/// let doc = engine.parse_json(r#"{"a": [1, 2, 3]}"#).unwrap();
+/// let mut scratch = Scratch::new();
+/// let v = expr.evaluate(&doc, &mut scratch).unwrap();
+/// std::thread::scope(|s| {
+///     s.spawn(|| assert_eq!(v.to_json_string().unwrap(), r#"{"n":3,"a":[1,2,3]}"#));
+///     s.spawn(|| assert_eq!(v.to_json_string().unwrap(), r#"{"n":3,"a":[1,2,3]}"#));
+/// });
+/// std::thread::spawn(move || drop(scratch)).join().unwrap();
+/// ```
+///
+/// It is never shared. A `&Scratch` captured by another thread does not compile (`Scratch` is
+/// not `Sync`):
+///
+/// ```compile_fail,E0277
+/// let scratch = jsonata2rust::Scratch::new();
+/// std::thread::scope(|s| {
+///     s.spawn(|| scratch.allocated_bytes());
+/// });
+/// ```
+///
+/// nor does its arena:
+///
+/// ```compile_fail,E0277
+/// let scratch = jsonata2rust::Scratch::new();
+/// let arena = scratch.arena();
+/// std::thread::scope(|s| {
+///     s.spawn(move || arena.allocated_bytes());
+/// });
+/// ```
+///
+/// One `Scratch` cannot serve two evaluations at once (`evaluate*` takes it by `&mut`):
+///
+/// ```compile_fail,E0499
+/// use jsonata2rust::{Engine, Scratch};
+/// let engine = Engine::new();
+/// let expr = engine.compile("a").unwrap();
+/// let doc = engine.parse_json(r#"{"a": 1}"#).unwrap();
+/// let mut scratch = Scratch::new();
+/// std::thread::scope(|s| {
+///     s.spawn(|| expr.evaluate(&doc, &mut scratch).map(|v| v.as_f64()));
+///     s.spawn(|| expr.evaluate(&doc, &mut scratch).map(|v| v.as_f64()));
+/// });
+/// ```
+///
+/// and it cannot move to another thread while a result still borrows it:
+///
+/// ```compile_fail,E0505
+/// use jsonata2rust::{Engine, Scratch};
+/// let engine = Engine::new();
+/// let expr = engine.compile("a").unwrap();
+/// let doc = engine.parse_json(r#"{"a": 1}"#).unwrap();
+/// let mut scratch = Scratch::new();
+/// let v = expr.evaluate(&doc, &mut scratch).unwrap();
+/// let h = std::thread::spawn(move || drop(scratch));
+/// println!("{}", v.to_json_string().unwrap());
+/// h.join().unwrap();
+/// ```
 pub struct Scratch {
     arena: Arena,
     keepalive: KeepAlive,

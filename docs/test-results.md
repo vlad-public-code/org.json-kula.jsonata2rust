@@ -1,7 +1,7 @@
 # Test results
 
-Results of the test suites of this repository **as of 2026-12-20** (counts updated for the changes of 2026-12-21 and
-2026-12-23, see the end of this page), measured with rustc 1.97.1 (release profile,
+Results of the test suites of this repository **as of 2026-12-20** (counts updated for the changes of 2026-12-21,
+2026-12-23 and 2026-12-24, see the end of this page), measured with rustc 1.97.1 (release profile,
 `lto = "fat"`) on Windows 11 x86_64, on the final tree after the performance passes and the seven
 hardening passes that followed them (`perf-log.md`). Every command below is the exact command that produced the row and the one CI
 runs (`.github/workflows/ci.yml`).
@@ -26,9 +26,10 @@ conformance target), except where a second figure is given.
 | `security` | hostile expressions and inputs: shared-substructure values, single built-ins past the arena limit, nested `$eval`, compile-time bounds, picture strings, untrusted preset, re-entrancy, natives returning foreign values (abort-type cases in a child process) | 22 | pass |
 | `frontend_suite` | front-end golden file (`tests/frontend_golden.jsonl`): parse trees and error codes | 3 | pass |
 | `threads` | thread safety: 16 threads x thousands of iterations, golden comparison, deadlock watchdog | 11 | pass |
+| `concurrency` | the thread-safety requirements of [thread-safety.md](thread-safety.md), one test per case of its matrix: concurrent compile (different and identical sources, errors), the same and different expressions on shared and own documents and bindings, every `evaluate*` entry point, the differential corpus under 8 threads, `$eval` / regex / date-time / clock / `$random` isolation, limits, panics and errors per evaluation, engine isolation, drops while others run, the shape table under concurrent ingest and at its caps, live-heap growth (child process), and the non-blocking cases (threads blocked inside a native, in a timed-out loop, in a huge compile; re-entrant natives) | 55; **60** with `cranelift` | pass |
 | `memory` | system allocations per steady-state evaluation (counting global allocator), footprints, linear growth of accumulators, tail calls and group-by, scratch retention, engine growth caps, leak and drop checks | 29; **30** with `cranelift` (`jit_expression_footprint`) | pass |
 | `cross_port` | byte-identical output of the shared benchmark fixture against the reference bytes | 1 | pass |
-| doc tests | every example in the crate docs, incl. 4 `compile_fail` tests proving the compiler internals are not reachable | 14 | pass |
+| doc tests | every example in the crate docs, incl. 4 `compile_fail` tests proving the compiler internals are not reachable and 5 proving that a `Scratch`, its arena and a `Ctx` cannot be shared with or used from another thread | 20 | pass |
 | `crates_conformance` | the same official suite scored against the other Rust crates (for context; run by hand) | `jsonata-core` 2.3.4: **1,674 / 1,686** (2026-12-19); `jsonata` 0.0.0: **767 / 1,686** (2026-11-14) | informational |
 
 Raw conformance results: `benches/results/2026-12-20/conformance/ours.json` (jsonata2rust) and
@@ -44,7 +45,7 @@ plain `cargo test` builds `tests/conformance.rs` without it and runs only the ru
 ```
 # the quick set: everything except scoring the other crates (CI "test" job)
 cargo test --release --features conformance-tests --lib --test conformance --test differential --test evaluator \
-    --test regressions --test security --test frontend_suite --test threads --test memory --test cross_port
+    --test regressions --test security --test frontend_suite --test threads --test concurrency --test memory --test cross_port
 # its doc tests (cargo refuses `--doc` together with other target options)
 cargo test --release --features conformance-tests --doc
 
@@ -53,8 +54,8 @@ cargo test --release --features conformance-tests --test conformance
 
 # the same set with the Cranelift option on (needs Rust 1.97; CI "cranelift" job)
 J2R_CRANELIFT=1 cargo test --release --features conformance-tests,cranelift --lib --test conformance --test differential \
-    --test evaluator --test regressions --test security --test frontend_suite --test threads --test memory \
-    --test cross_port --test jit
+    --test evaluator --test regressions --test security --test frontend_suite --test threads --test concurrency \
+    --test memory --test cross_port --test jit
 
 # scoring the other Rust crates (slow, memory hungry: see docs/conformance.md); not in CI
 cargo test --release --features conformance-tests --test crates_conformance -- --adapter jsonata-core
@@ -206,6 +207,13 @@ not the memory model or the instruction cache of a real core), Android, the BSDs
   functions leaks only what is documented.
 * **Threads** (`tests/threads.rs`): shared `Engine` / `Expression` / `Document` across threads, concurrent compile and ingest,
   `Scratch` moved between threads; reduced versions ran under Miri on 2026-11-14 (see `memory-and-threads.md`).
+* **Concurrency** (`tests/concurrency.rs`): the requirements TS-1 to TS-22 and NB-1 to NB-4 of
+  [thread-safety.md](thread-safety.md), one test per row of its matrix (`ts01` to `ts60`; `ts56` to `ts60` need
+  `cranelift`). Threads start at barriers; a thread blocked inside a native is detected through a gate (mutex and
+  condition variable), and every other thread's work must complete *before* the gate opens, with a timeout only as the
+  failure detector; each test runs under a watchdog. Results are compared with the same evaluation run alone. The two
+  memory cases run in a child process with a counting allocator. `J2R_SCALING=1` enables the informational scaling
+  case (`ts55`).
 
 ## Other checks
 
@@ -250,3 +258,20 @@ regressions 52, evaluator 13, frontend 3, memory 30, threads 11, cross_port 1, s
 without `cranelift`, the official suite 1,686 / 1,686 in default and `J2R_CRANELIFT=1` mode, doc tests 14,
 `cargo fmt --check`, the clippy gate (now also `-D clippy::undocumented_unsafe_blocks`), rustdoc with `-D warnings`,
 `cargo build` with and without default features, the examples, and `cargo test --no-run` over all targets.
+
+### Changes of 2026-12-24
+
+Thread safety: `docs/thread-safety.md` (contract, locks, requirements TS-1 to TS-22 and NB-1 to NB-4,
+matrix), `tests/concurrency.rs` (55 tests, 60 with `cranelift`), 5 `compile_fail` doc tests on
+`Scratch` and `Ctx` (doc tests 20), the differential corpus moved to `tests/corpus/differential.rs`
+(shared by `differential` and `concurrency`), and release / acquire ordering for the native
+generation read by `$eval`. Checked on Windows with: the Cranelift test set without
+`J2R_CRANELIFT` plus `concurrency` (unit 99 + 1 ignored, jit 18, differential 3, regressions 52,
+evaluator 13, frontend 3, memory 30, threads 11, cross_port 1, security 22, concurrency 60), the
+official suite 1,686 / 1,686 in default and `J2R_CRANELIFT=1` mode, doc tests 20, `cargo fmt --check`,
+the clippy gate, rustdoc with `-D warnings`, `cargo build` with and without default features and
+`cargo test --no-run` over all targets. `concurrency` was also run 10 times in a row in each of:
+release, release with `cranelift`, debug with `cranelift` (Windows), release in both feature sets
+(Linux x86_64 container, `rust:1.100.1`), and once under ThreadSanitizer with and without
+`cranelift`, together with `threads` (nightly, `-Zbuild-std`; no report). Details in
+[thread-safety.md](thread-safety.md), section 5.
