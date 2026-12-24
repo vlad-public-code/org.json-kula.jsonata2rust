@@ -107,8 +107,10 @@ Two workflows run on every push to `main`.
   workflow because hosted macOS runners are sometimes not available ("The job was not acquired by Runner of type
   hosted"): while they were part of `ci.yml` that turned the main run red even though every other job passed
   (runs of 2026-12-22 and 2026-12-23; a job-level `continue-on-error` did not prevent it). If a macOS run is
-  cancelled for lack of a runner, re-run that workflow from the Actions tab. The run on `a18a7de` was cancelled
-  that way (neither job got a runner), so the concurrency tests have not run on macOS yet.
+  cancelled for lack of a runner, re-run that workflow from the Actions tab. The runs on `a18a7de` and `157ffb1` were cancelled
+  that way (neither job got a runner). On `a59e865` (2026-12-24) the macOS `test` job ran and passed, including
+  the concurrency suite (55 tests) on macOS arm64; the macOS `cranelift` job was cancelled again, so the 5 extra
+  concurrency tests that need the `cranelift` feature have not run on macOS.
 
 The first run (2026-12-21) stopped at a YAML error in the workflow file.
 
