@@ -1,7 +1,7 @@
 # Test results
 
 Results of the test suites of this repository **as of 2026-12-20** (counts updated for the changes of 2026-12-21,
-2026-12-23 and 2026-12-24, see the end of this page), measured with rustc 1.97.1 (release profile,
+2026-12-23, 2026-12-24 and 0.1.1, see the end of this page), measured with rustc 1.97.1 (release profile,
 `lto = "fat"`) on Windows 11 x86_64, on the final tree after the performance passes and the seven
 hardening passes that followed them (`perf-log.md`). Every command below is the exact command that produced the row and the one CI
 runs (`.github/workflows/ci.yml`).
@@ -29,7 +29,8 @@ conformance target), except where a second figure is given.
 | `concurrency` | the thread-safety requirements of [thread-safety.md](thread-safety.md), one test per case of its matrix: concurrent compile (different and identical sources, errors), the same and different expressions on shared and own documents and bindings, every `evaluate*` entry point, the differential corpus under 8 threads, `$eval` / regex / date-time / clock / `$random` isolation, limits, panics and errors per evaluation, engine isolation, drops while others run, the shape table under concurrent ingest and at its caps, live-heap growth (child process), and the non-blocking cases (threads blocked inside a native, in a timed-out loop, in a huge compile; re-entrant natives) | 55; **60** with `cranelift` | pass |
 | `memory` | system allocations per steady-state evaluation (counting global allocator), footprints, linear growth of accumulators, tail calls and group-by, scratch retention, engine growth caps, leak and drop checks | 29; **30** with `cranelift` (`jit_expression_footprint`) | pass |
 | `cross_port` | byte-identical output of the shared benchmark fixture against the reference bytes | 1 | pass |
-| doc tests | every example in the crate docs, incl. 4 `compile_fail` tests proving the compiler internals are not reachable and 5 proving that a `Scratch`, its arena and a `Ctx` cannot be shared with or used from another thread | 20 | pass |
+| `owned` | `evaluate_owned` / `evaluate_serde_owned`: scalars, string constants, containers, `undefined` as `None`, function and regex values, results that outlive the scratch, the expression and the input and leave their thread, error codes, the `D1015` cap for shared sub-values, equality with `evaluate` + `to_serde`; with `cranelift` the same results from Cranelift-compiled expressions | 11; **12** with `cranelift` | pass |
+| doc tests | every example in the crate docs, incl. 4 `compile_fail` tests proving the compiler internals are not reachable, 5 proving that a `Scratch`, its arena and a `Ctx` cannot be shared with or used from another thread and 1 proving that a result cannot outlive a temporary expression | 25 | pass |
 | `crates_conformance` | the same official suite scored against the other Rust crates (for context; run by hand) | `jsonata-core` 2.3.4: **1,674 / 1,686** (2026-12-19); `jsonata` 0.0.0: **767 / 1,686** (2026-11-14) | informational |
 
 Raw conformance results: `benches/results/2026-12-20/conformance/ours.json` (jsonata2rust) and
@@ -45,7 +46,8 @@ plain `cargo test` builds `tests/conformance.rs` without it and runs only the ru
 ```
 # the quick set: everything except scoring the other crates (CI "test" job)
 cargo test --release --features conformance-tests --lib --test conformance --test differential --test evaluator \
-    --test regressions --test security --test frontend_suite --test threads --test concurrency --test memory --test cross_port
+    --test regressions --test security --test frontend_suite --test threads --test concurrency --test memory --test cross_port \
+    --test owned
 # its doc tests (cargo refuses `--doc` together with other target options)
 cargo test --release --features conformance-tests --doc
 
@@ -55,7 +57,7 @@ cargo test --release --features conformance-tests --test conformance
 # the same set with the Cranelift option on (needs Rust 1.97; CI "cranelift" job)
 J2R_CRANELIFT=1 cargo test --release --features conformance-tests,cranelift --lib --test conformance --test differential \
     --test evaluator --test regressions --test security --test frontend_suite --test threads --test concurrency \
-    --test memory --test cross_port --test jit
+    --test memory --test cross_port --test owned --test jit
 
 # scoring the other Rust crates (slow, memory hungry: see docs/conformance.md); not in CI
 cargo test --release --features conformance-tests --test crates_conformance -- --adapter jsonata-core
@@ -279,3 +281,18 @@ release, release with `cranelift`, debug with `cranelift` (Windows), release in 
 (Linux x86_64 container, `rust:1.100.1`), and once under ThreadSanitizer with and without
 `cranelift`, together with `threads` (nightly, `-Zbuild-std`; no report). Details in
 [thread-safety.md](thread-safety.md), section 5.
+
+### Changes for 0.1.1 (unreleased)
+
+`Expression::evaluate_owned` and `Expression::evaluate_serde_owned` (owned `serde_json::Value`
+results), the new `owned` target (`tests/owned.rs`: 11 tests, 12 with `cranelift`), added to both
+CI test commands and to the commands above, and 5 new doc tests (doc tests 25: the `let` form of
+`evaluate`, the `compile_fail` of the one-statement form, the two owned methods and the crate-level
+example). Checked on Windows with: the quick set (unit 94 + 1 ignored, conformance 6, differential 3,
+evaluator 13, regressions 52, security 22, frontend 3, threads 11, concurrency 55, memory 29,
+cross_port 1, owned 11), the Cranelift set with `J2R_CRANELIFT=1` (unit 99 + 1 ignored,
+conformance 6, jit 18, differential 3, evaluator 13, regressions 52, security 22, frontend 3,
+threads 11, concurrency 60, memory 30, cross_port 1, owned 12), the official suite 1,686 / 1,686 in default and `J2R_CRANELIFT=1` mode, doc tests 25 with and without
+`cranelift`, `cargo fmt --check`, the clippy gate, rustdoc with `-D warnings` (default,
+`--no-default-features`, `--features cranelift`, both), `cargo build` with default features,
+without them and with `cranelift`.

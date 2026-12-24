@@ -85,8 +85,14 @@ Nothing in the arena is dropped. Only put `Copy`/plain-data headers there (every
    Allocate with `ctx.arena` (type `&'a Arena`) so results have the same `'a` as the inputs.
 2. Never store a `Value` in anything that outlives the evaluation (`Expression`, `Engine`). Constants live in a
    constant arena owned by the `Expression`; evaluation borrows it.
-3. Results borrow the `Scratch` *and* the `Document`/`serde_json::Value`. To keep a result past `reset()` or
-   the document, call `to_serde()` / `to_json_string()` first.
+3. Results borrow the `Expression`, the `Scratch` *and* the `Document`/`serde_json::Value`: a result may point
+   into the expression's constant pool (string literals, regexes, the code of function values) as well as into
+   the input and the evaluation arena. The borrow of the expression is shared, so it does not limit repeated or
+   concurrent evaluation; it does mean the expression must be bound with `let` before a result is kept
+   (`compile(..)?.evaluate(..)` in one statement is `E0716`). To keep a result past `reset()`, the input or the
+   expression, call `to_serde()` / `to_json_string()` first, or evaluate with `evaluate_owned` /
+   `evaluate_serde_owned` (an owned `serde_json::Value`, `None` for undefined), `evaluate_json` or
+   `evaluate_to_writer`.
 4. `Document` and `Expression` keep an `Arc<EngineInner>`; `&Shape` inside a value is valid while either is.
    Do not stash a `&Shape` in a type that can outlive its engine.
 5. `Value` has no `Drop` and `Arena` never runs destructors. `RegexData` (which owns a compiled regex) must be

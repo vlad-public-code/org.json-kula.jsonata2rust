@@ -19,7 +19,7 @@ the older stress tests in `tests/threads.rs`). Results of the runs are in
 | `Bindings` | yes | yes | `&Bindings` while evaluating; `set*` take `&mut self` | changing bindings while an evaluation reads them (borrow checker) |
 | `Scratch` | yes | **no** | one per thread; move it (a worker pool may hand it from thread to thread) | sharing `&Scratch` between threads (`Scratch: !Sync`); two evaluations on one `Scratch` at once (`evaluate*` takes `&mut Scratch`) |
 | `Arena` (`Scratch::arena`) | yes | **no** | never shared | sharing `&Arena` between threads |
-| `Value<'a>` (a result) | yes | yes | `&Value` may be read (serialised, converted) by several scoped threads while the `Scratch` stays borrowed | using it after the next `evaluate*` on its `Scratch`, or moving the `Scratch` away while it is alive (borrow checker: it borrows the `Scratch` and the input) |
+| `Value<'a>` (a result) | yes | yes | `&Value` may be read (serialised, converted) by several scoped threads while the `Scratch` stays borrowed | using it after the next `evaluate*` on its `Scratch`, or moving the `Scratch` away while it is alive (borrow checker: it borrows the `Scratch`, the input and the `Expression`; the expression borrow is shared, so other evaluations of the same expression on other scratches are not affected) |
 | `Ctx<'a>` (inside a native) | **no** | **no** | only the native function it was passed to, on that thread | moving it, or the `&mut Ctx`, to another thread; so a function value can never be called from another thread |
 | `JsonataError`, `EngineStats`, `Limits`, `CompileOptions`, `NativeFn`, `Symbol`, `JsonOptions` | yes | yes | plain data | |
 

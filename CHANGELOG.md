@@ -4,6 +4,34 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (0.x: the public API may still change between minor versions).
 
+## 0.1.1 (unreleased)
+
+### Added
+
+- `Expression::evaluate_owned(&doc, &mut scratch)` and
+  `Expression::evaluate_serde_owned(&json, &mut scratch)` (feature `serde_json`): evaluate and
+  return `Result<Option<serde_json::Value>>`, an owned result that borrows neither the expression,
+  the input nor the scratch (`None` is JSONata `undefined`). The conversion is `Value::to_serde`
+  (integral numbers as JSON integers, function and regex values as `""`); a result that shares
+  sub-values stops with `D1015` past `MAX_SERDE_NODES` nodes, or past `Limits::max_arena_bytes`
+  nodes when the expression has that limit. Tests in `tests/owned.rs`.
+
+### Documentation
+
+- The result of `evaluate`, `evaluate_serde` and the `evaluate_*with*` methods borrows the
+  **expression** as well as the input and the scratch: the expression owns the constants (string
+  literals, regexes) and the compiled code that function values point to, and a result can point
+  straight into them, which keeps steady-state evaluation free of copies with lifetimes the borrow
+  checker enforces. The previous text said that only the input and the scratch are borrowed. The
+  borrow of the expression is shared, so repeated and concurrent evaluation are unaffected, but
+  `engine.compile(..)?.evaluate(&doc, &mut scratch)?` in one statement cannot keep its result
+  (`E0716`): bind the expression with `let` first, or use `evaluate_owned`,
+  `evaluate_serde_owned`, `evaluate_json` or `evaluate_to_writer`, whose results borrow nothing.
+  Updated in the README, the crate and `Expression` docs, `SPEC.md`, `docs/design.md`,
+  `docs/value-layer.md`, `docs/memory-and-threads.md` and `docs/thread-safety.md`; doc tests show
+  the `let` form, the `compile_fail` of the one-statement form and a function that returns an
+  owned result.
+
 ## [0.1.0] - unreleased (final text 2026-12-21)
 
 First release. The entries below describe the state of the release, not a history of the

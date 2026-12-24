@@ -66,12 +66,35 @@ let out = expr.evaluate_serde(&json, &mut scratch)?;
 assert_eq!(out.as_f64(), Some(10.0));
 ```
 
-The result `Value<'_>` **borrows the input and the scratch** (that is what lets steady-state evaluation run with few
-or no system allocations: zero for field access, paths and filters, a handful for most built-in calls; see
-`tests/memory.rs`). Serialise it (`to_json_string`, `write_json(&mut impl Write)`) or convert it (`to_serde`, or
-`serde::Serialize`) before the next evaluation; the borrow checker enforces this. `Value::Undefined` is JSONata's
-`undefined`. `expr.evaluate_to_writer(&doc, &mut scratch, &mut writer, JsonOptions::default())` evaluates and
-streams the JSON text in one call. For a one-off there is `expr.evaluate_json(&str) -> Result<String>`.
+The result `Value<'_>` **borrows the expression, the input and the scratch**. The expression owns the constants
+(string literals, compiled regexes) and the compiled code that function values point to, and a result may point
+straight into them; together with results that point into the input and the scratch arena, that is what lets
+steady-state evaluation run with few or no system allocations (zero for field access, paths and filters, a handful
+for most built-in calls; see `tests/memory.rs`), with lifetimes the borrow checker enforces instead of an `unsafe`
+contract for the caller. Serialise the result
+(`to_json_string`, `write_json(&mut impl Write)`) or convert it (`to_serde`, or `serde::Serialize`) before the next
+evaluation on that scratch; the borrow checker enforces this. `Value::Undefined` is JSONata's `undefined`.
+
+Repeated and concurrent evaluation is not affected: the expression is borrowed shared, so one compiled expression
+serves any number of evaluations and threads at once, each with its own scratch; only the scratch is borrowed
+exclusively. Keep the expression in a variable, though: `engine.compile("...")?.evaluate(&doc, &mut scratch)?` in one
+statement drops the expression at the end of the statement while its result still borrows it (`E0716`, "temporary
+value dropped while borrowed"), and a function that compiles an expression itself cannot return the `Value`. For
+those cases use a method whose result borrows nothing:
+
+* `expr.evaluate_owned(&doc, &mut scratch)` and `expr.evaluate_serde_owned(&json, &mut scratch)` return
+  `Result<Option<serde_json::Value>>` (`None` = `undefined`), converted like `to_serde`;
+* `expr.evaluate_to_writer(&doc, &mut scratch, &mut writer, JsonOptions::default())` evaluates and streams the JSON
+  text in one call;
+* for a one-off, `expr.evaluate_json(&str) -> Result<String>`.
+
+```rust
+use jsonata2rust::{error::Result, Document, Engine, Scratch};
+
+fn total(engine: &Engine, doc: &Document, scratch: &mut Scratch) -> Result<Option<serde_json::Value>> {
+    engine.compile("$sum(items.price)")?.evaluate_owned(doc, scratch) // owned: may outlive the expression
+}
+```
 
 Runnable versions: `cargo run --example quickstart | bindings | custom_function | threads | batch | explain`.
 `batch` is a small console tool: one expression over many JSON inputs (files, NDJSON, stdin), see the header of
@@ -99,7 +122,8 @@ tree, or a bytecode of it, again on every evaluation. jsonata2rust does that wor
 * **an expression is evaluated many times**: per request, per message, per record, over a stream or a batch. The
   gain is per evaluation, so it grows with reuse; compile cost is paid once.
 * **latency or allocation matters**: a reused `Scratch` keeps steady-state evaluation at few or no system
-  allocations, with no garbage and no GC pauses. Result values borrow the scratch instead of being copied out.
+  allocations, with no garbage and no GC pauses. Result values borrow the scratch (and the expression's constants)
+  instead of being copied out; `evaluate_owned` copies a result out when it has to outlive them.
 * **you need strict JSONata semantics in Rust**: all 1,686 official test cases pass, with the reference
   implementation's error codes and messages. On the same runner the other Rust crates pass 767 (`jsonata` 0.0.0)
   and 1,674 (`jsonata-core` 2.3.4).
@@ -138,7 +162,8 @@ The ideas that make evaluation cheap:
   the expression is calling the root closure. There is no dispatch on node kind at run time.
 * **A 16-byte `Copy` value and a bump arena.** `Value<'a>` is a small tagged enum (numbers, bools and borrowed
   pointers); every string, array and object a run creates lives in a per-evaluation bump arena owned by the
-  `Scratch`. Resetting the scratch frees everything at once, and results are returned by borrowing. Accumulators
+  `Scratch`. Resetting the scratch frees everything at once, and results are returned by borrowing (from the
+  scratch, the input and the expression's constants; `evaluate_owned` returns an owned copy). Accumulators
   built with `&`, `$append` or `[$acc, x]` extend the last arena buffer in place, so they grow in linear, not
   quadratic, memory.
 * **Interned keys, object shapes and inline caches.** Object keys are interned; objects with the same key sequence
@@ -436,7 +461,7 @@ The threat model, what is and is not treated as a vulnerability, and how to repo
 | `Expression` | yes | yes | compile once, share by `&`/`Arc`, evaluate from many threads at once |
 | `Document` | yes | yes | immutable; evaluated by many expressions and threads at once |
 | `Bindings` | yes | yes | share by reference |
-| `Value` (a result) | yes | yes | may be read by several threads while its `Scratch` stays borrowed |
+| `Value` (a result) | yes | yes | borrows the expression, the input and the `Scratch`; may be read by several threads while they stay borrowed |
 | `Scratch` | yes | **no** | one per worker thread, reused; may be moved between threads |
 | `Ctx` (inside a native) | **no** | **no** | stays on the thread of its evaluation |
 
@@ -474,7 +499,7 @@ engine's shape and key tables, which are capped.
 
 | feature | default | effect |
 |---|---|---|
-| `serde_json` | yes | `evaluate_serde*`, `Bindings::set`, `Value::to_serde`, `serde::Serialize for Value` |
+| `serde_json` | yes | `evaluate_serde*`, `evaluate_owned` (owned results), `Bindings::set`, `Value::to_serde`, `serde::Serialize for Value` |
 | `cranelift` | no | the `CompileOptions::with_cranelift(true)` kernels (Rust 1.97+); without it the option is accepted and ignored |
 | `conformance-tests` | no | a test switch, not for users: enables this crate's adapter in the conformance runner and benchmark harness (`cargo test --features conformance-tests --test conformance` runs the official suite); adds no API |
 

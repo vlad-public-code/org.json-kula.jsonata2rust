@@ -393,6 +393,12 @@ pub(crate) mod tag {
 
 /// A JSONata value. 16 bytes, `Copy`.
 ///
+/// `'a` is the lifetime of the storage the value points into. For a result of
+/// [`Expression::evaluate`](crate::Expression::evaluate) and its siblings that is the expression
+/// (its constants and compiled code), the input and the [`Scratch`](crate::Scratch) together; see
+/// [Result lifetimes](crate::Expression#result-lifetimes). `to_json_string`, `write_json` and
+/// `to_serde` produce data that borrows nothing.
+///
 /// `repr(u8)` fixes the layout (tag byte first, payload at offset 8, `Bool` at offset 1) so the
 /// optional Cranelift back end can read values directly. The tags are explicit and the same with
 /// and without the `serde_json` feature.

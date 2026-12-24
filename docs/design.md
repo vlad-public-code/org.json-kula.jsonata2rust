@@ -18,6 +18,13 @@ evaluate: Scratch::reset -> Ctx -> global Frame -> root(ctx, input, frame) -> Va
 `Expression` is `Send + Sync` and reusable; every `evaluate*` resets the `Scratch` first (it takes
 `&mut Scratch`, so the previous result is dead).
 
+The `'a` of a result covers the `Expression` (`&'a self`) as well as the input and the `Scratch`:
+string constants, regexes and the code of function values live in the expression's `Pool`, and a
+result points at them instead of copying them into the arena. The expression borrow is shared, so
+it costs nothing for repeated or concurrent evaluation; a caller who needs a result that borrows
+nothing uses `evaluate_owned` / `evaluate_serde_owned` (an owned `serde_json::Value`, through
+`Value::to_serde`), `evaluate_json` or `evaluate_to_writer`.
+
 ## 2. IR (`src/ir`)
 
 `ir::Node { pos, kind, keep_array, preds, preds_tuple, group }` mirrors jsonata's `evaluate` wrapper:

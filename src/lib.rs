@@ -32,8 +32,28 @@
 //! assert_eq!(out.as_f64(), Some(10.0));
 //! ```
 //!
-//! The returned [`Value`] borrows the input *and* the scratch; serialise it
-//! (`to_json_string`, `write_json`) or convert it (`to_serde`) before the next evaluation.
+//! The returned [`Value`] borrows the expression, the input *and* the scratch: the expression
+//! owns the constants and compiled code a result can point into, which keeps steady-state
+//! evaluation free of copies and of `unsafe` at the result boundary. Serialise it
+//! (`to_json_string`, `write_json`) or convert it (`to_serde`) before the next evaluation on that
+//! scratch. Repeated and concurrent evaluation of one expression is unaffected (the expression is
+//! borrowed shared, only the scratch exclusively), but the expression needs a `let`:
+//! `engine.compile(..)?.evaluate(..)` in one statement drops the expression while its result is
+//! still in use. `Expression::evaluate_owned` and `Expression::evaluate_serde_owned` (feature
+//! `serde_json`) return an owned `serde_json::Value` that borrows nothing (`None` for
+//! `undefined`), so even that form works and a function that compiles an expression itself can
+//! return the result:
+//!
+//! ```
+//! # use jsonata2rust::{Engine, Scratch};
+//! # let engine = Engine::new();
+//! # let mut scratch = Scratch::new();
+//! let doc = engine.parse_json(r#"{"a": [1, 2, 3]}"#).unwrap();
+//! let owned = engine.compile("a[1]").unwrap().evaluate_owned(&doc, &mut scratch).unwrap();
+//! assert_eq!(owned, Some(serde_json::json!(2)));
+//! ```
+//!
+//! [`Expression::evaluate_json`] and [`Expression::evaluate_to_writer`] give JSON text instead.
 //!
 //! ## Bindings
 //!
@@ -115,8 +135,8 @@
 //!
 //! ## Cargo features
 //!
-//! * `serde_json` (default): `evaluate_serde*`, `Bindings::set`, `Value::to_serde` and
-//!   `serde::Serialize` for [`Value`].
+//! * `serde_json` (default): `evaluate_serde*`, `evaluate_owned`, `Bindings::set`,
+//!   `Value::to_serde` and `serde::Serialize` for [`Value`].
 //! * `cranelift` (off; needs Rust 1.97): native kernels for numeric loops, enabled per
 //!   expression with [`CompileOptions::with_cranelift`]; without the feature the option is
 //!   accepted and ignored. [`Expression::explain`] lists the compiled kernels.

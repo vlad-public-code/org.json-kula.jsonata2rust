@@ -96,8 +96,11 @@ All values created during one evaluation are bump-allocated in a per-evaluation 
 - Input documents live in their own arena inside `Document` and are never copied: intermediate
   and result values point straight into the input.
 
-Consequence: the result of `evaluate` borrows both the `Document` and the `Scratch`. The API
-offers direct serialisation and an owned conversion for callers who need the result to outlive
+Consequence: the result of `evaluate` borrows the `Document`, the `Scratch` and the `Expression`
+(whose constant pool holds the literals, regexes and code a result can point into). The
+expression borrow is shared, so repeated and concurrent evaluation is unaffected; only the
+`Scratch` is borrowed exclusively. The API offers direct serialisation and owned results
+(`evaluate_owned`, `evaluate_serde_owned`, `to_serde`) for callers who need the result to outlive
 them (section 4).
 
 ### D3. Interned keys, object shapes, inline caches
@@ -347,6 +350,7 @@ let mut scratch = Scratch::new();
 // Hot path.
 let out: Value<'_> = expr.evaluate(&doc, &mut scratch)?;
 out.write_json(&mut writer)?;          // or out.to_json_string() / out.to_serde(); expr.evaluate_to_writer(.., JsonOptions) caps the output
+let owned: Option<serde_json::Value> = expr.evaluate_owned(&doc, &mut scratch)?; // borrows nothing (None = undefined)
 
 // Alternative input: a serde_json::Value the caller already holds. No ingest.
 let json: serde_json::Value = /* ... */;

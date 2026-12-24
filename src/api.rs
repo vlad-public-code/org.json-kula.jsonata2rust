@@ -479,9 +479,29 @@ impl Bindings {
 /// A compiled JSONata expression. Immutable, `Send + Sync`; share by reference or `Arc` and
 /// evaluate from any number of threads at once, each with its own [`Scratch`].
 ///
-/// The `evaluate*` methods return a [`Value`] that borrows both the input and the `Scratch`.
-/// Serialise it (`to_json_string`, `write_json`) or convert it (`to_serde`) before the next
-/// evaluation; the borrow checker enforces this.
+/// # Result lifetimes
+/// [`evaluate`](Self::evaluate), `evaluate_serde` and the `evaluate_*with*` methods return a
+/// [`Value`] that borrows **the expression, the input (document or `serde_json::Value`) and the
+/// `Scratch`**. The expression owns the constants (string literals, compiled regexes) and the
+/// compiled code that function values point to, and a result can point straight into them: no
+/// constant is copied per evaluation (which keeps steady-state evaluation allocation-free), and
+/// the borrow checker, not a run-time check or reference count, keeps such a result from
+/// outliving the expression (so the result needs no `unsafe` either). Serialise the result
+/// (`to_json_string`, `write_json`) or convert it (`to_serde`) before the next evaluation on the
+/// same `Scratch`, and before the expression or the input is dropped; the borrow checker
+/// enforces this.
+///
+/// Repeated and concurrent evaluation is not affected: the borrow of the expression is shared
+/// (`&self`), so any number of results of one expression, on one thread or many, may be alive at
+/// once; only the `Scratch` is borrowed exclusively. What does need care is a temporary
+/// expression: `engine.compile(..)?.evaluate(&doc, &mut scratch)?` in one statement drops the
+/// expression at the end of the statement, so its result cannot be kept (`E0716`); bind the
+/// expression with `let` first (see [`evaluate`](Self::evaluate)).
+///
+/// `evaluate_owned` and `evaluate_serde_owned` (feature `serde_json`: an owned
+/// `serde_json::Value`, `None` for `undefined`), [`evaluate_json`](Self::evaluate_json),
+/// [`evaluate_to_writer`](Self::evaluate_to_writer) and [`Value::to_json_string`] give results
+/// that borrow nothing.
 ///
 /// # Errors
 /// Run-time errors carry the JSONata error code (`T2001`, `D3030`, `D1011`, ...), see
@@ -664,8 +684,37 @@ impl Expression {
         }
     }
 
-    /// Evaluate against an ingested document. The result borrows the document and the scratch.
-    /// An expression whose result is JSONata `undefined` yields `Value::Undefined`.
+    /// Evaluate against an ingested document. The result borrows the expression, the document
+    /// and the scratch (see [Result lifetimes](Expression#result-lifetimes)); for a result that
+    /// borrows nothing use `evaluate_owned`. An expression whose result is JSONata `undefined`
+    /// yields `Value::Undefined`.
+    ///
+    /// Bind the expression with `let`, then evaluate it as often as needed:
+    ///
+    /// ```
+    /// use jsonata2rust::{Engine, Scratch};
+    /// let engine = Engine::new();
+    /// let doc = engine.parse_json(r#"{"a": 1}"#)?;
+    /// let mut scratch = Scratch::new();
+    /// let expr = engine.compile("a + 1")?;
+    /// let v = expr.evaluate(&doc, &mut scratch)?;
+    /// assert_eq!(v.as_f64(), Some(2.0));
+    /// # Ok::<(), Box<jsonata2rust::JsonataError>>(())
+    /// ```
+    ///
+    /// A result cannot outlive a temporary expression: compiling and evaluating in one statement
+    /// and keeping the result does not compile (`E0716`, the expression is dropped at the end of
+    /// the statement):
+    ///
+    /// ```compile_fail,E0716
+    /// use jsonata2rust::{Engine, Scratch};
+    /// let engine = Engine::new();
+    /// let doc = engine.parse_json(r#"{"a": 1}"#)?;
+    /// let mut scratch = Scratch::new();
+    /// let v = engine.compile("a + 1")?.evaluate(&doc, &mut scratch)?;
+    /// assert_eq!(v.as_f64(), Some(2.0));
+    /// # Ok::<(), Box<jsonata2rust::JsonataError>>(())
+    /// ```
     pub fn evaluate<'a>(&'a self, doc: &'a Document, scratch: &'a mut Scratch) -> Result<Value<'a>> {
         static EMPTY: std::sync::OnceLock<Bindings> = std::sync::OnceLock::new();
         self.check_doc(doc)?;
@@ -675,13 +724,93 @@ impl Expression {
     /// Evaluate against a `serde_json::Value` in place (no ingest). The cost is proportional to
     /// the part of the input the expression touches. Key order of objects follows the caller's
     /// `serde_json::Map` (sorted unless `serde_json/preserve_order` is enabled).
+    ///
+    /// The result borrows the expression, `json` and the scratch (see
+    /// [Result lifetimes](Expression#result-lifetimes)); for a result that borrows nothing use
+    /// [`evaluate_serde_owned`](Self::evaluate_serde_owned).
     #[cfg(feature = "serde_json")]
     pub fn evaluate_serde<'a>(&'a self, json: &'a serde_json::Value, scratch: &'a mut Scratch) -> Result<Value<'a>> {
         static EMPTY: std::sync::OnceLock<Bindings> = std::sync::OnceLock::new();
         self.run(|a| Value::from_serde(a, json), EMPTY.get_or_init(Bindings::new), scratch)
     }
 
-    /// Evaluate against a document with variable [`Bindings`].
+    /// [`evaluate`](Self::evaluate) with the result converted to an owned `serde_json::Value`
+    /// that borrows nothing: it may outlive the expression and the document, and the scratch is
+    /// free for the next evaluation as soon as the call returns. `None` is JSONata `undefined`.
+    ///
+    /// The conversion is [`Value::to_serde`]: integral numbers become JSON integers, function
+    /// and regex values become `""`, and key order follows `serde_json::Map` (sorted unless
+    /// `serde_json/preserve_order` is enabled). A result can share sub-values, so its tree can
+    /// be far larger than the arena it was built in; the conversion stops with `D1015` past
+    /// [`MAX_SERDE_NODES`](crate::runtime::json::MAX_SERDE_NODES) nodes, or past
+    /// [`Limits::max_arena_bytes`] nodes when the expression has that limit (every value in a
+    /// JSON text takes at least one byte, so this is about as strict as the text cap that
+    /// [`evaluate_json`](Self::evaluate_json) applies under the same limit). Costs one
+    /// allocation per string, array and object of the result; use [`evaluate`](Self::evaluate)
+    /// and serialise directly on a hot path.
+    ///
+    /// A function that compiles an expression itself can return the result:
+    ///
+    /// ```
+    /// use jsonata2rust::{error::Result, Document, Engine, Scratch};
+    ///
+    /// fn total(engine: &Engine, doc: &Document, scratch: &mut Scratch) -> Result<Option<serde_json::Value>> {
+    ///     engine.compile("$sum(items.price)")?.evaluate_owned(doc, scratch)
+    /// }
+    ///
+    /// let engine = Engine::new();
+    /// let doc = engine.parse_json(r#"{"items":[{"price":2},{"price":3}]}"#)?;
+    /// let mut scratch = Scratch::new();
+    /// assert_eq!(total(&engine, &doc, &mut scratch)?, Some(serde_json::json!(5)));
+    /// let undefined = engine.compile("nothing")?.evaluate_owned(&doc, &mut scratch)?;
+    /// assert_eq!(undefined, None);
+    /// # Ok::<(), Box<jsonata2rust::JsonataError>>(())
+    /// ```
+    #[cfg(feature = "serde_json")]
+    pub fn evaluate_owned(&self, doc: &Document, scratch: &mut Scratch) -> Result<Option<serde_json::Value>> {
+        let v = self.evaluate(doc, scratch)?;
+        self.owned_result(v)
+    }
+
+    /// [`evaluate_serde`](Self::evaluate_serde) with the result converted to an owned
+    /// `serde_json::Value` that borrows nothing; `None` is JSONata `undefined`. Conversion and
+    /// size cap as in [`evaluate_owned`](Self::evaluate_owned).
+    ///
+    /// ```
+    /// use jsonata2rust::{Engine, Scratch};
+    /// let engine = Engine::new();
+    /// let expr = engine.compile("{'n': $count(a), 'first': a[0]}")?;
+    /// let out = expr.evaluate_serde_owned(&serde_json::json!({"a": ["x", "y"]}), &mut Scratch::new())?;
+    /// assert_eq!(out, Some(serde_json::json!({"n": 2, "first": "x"})));
+    /// # Ok::<(), Box<jsonata2rust::JsonataError>>(())
+    /// ```
+    #[cfg(feature = "serde_json")]
+    pub fn evaluate_serde_owned(
+        &self,
+        json: &serde_json::Value,
+        scratch: &mut Scratch,
+    ) -> Result<Option<serde_json::Value>> {
+        let v = self.evaluate_serde(json, scratch)?;
+        self.owned_result(v)
+    }
+
+    /// The owned form of a result (`None` = undefined), capped as documented on
+    /// [`evaluate_owned`](Self::evaluate_owned).
+    #[cfg(feature = "serde_json")]
+    fn owned_result(&self, v: Value<'_>) -> Result<Option<serde_json::Value>> {
+        if v.is_undefined() {
+            return Ok(None);
+        }
+        let max_nodes = match self.limits.max_arena_bytes {
+            0 => crate::runtime::json::MAX_SERDE_NODES,
+            n => n.min(crate::runtime::json::MAX_SERDE_NODES),
+        };
+        v.to_serde_limited(max_nodes).map(Some)
+    }
+
+    /// Evaluate against a document with variable [`Bindings`]. The result borrows the
+    /// expression, the document, the bindings and the scratch (see
+    /// [Result lifetimes](Expression#result-lifetimes)).
     pub fn evaluate_with<'a>(
         &'a self,
         doc: &'a Document,
@@ -693,7 +822,8 @@ impl Expression {
     }
 
     /// Like [`evaluate_with`](Self::evaluate_with) with an optional input (`None` = undefined) and
-    /// an optional result (`None` = undefined).
+    /// an optional result (`None` = undefined). The result borrows the expression, the document,
+    /// the bindings and the scratch (see [Result lifetimes](Expression#result-lifetimes)).
     pub fn evaluate_with_opt<'a>(
         &'a self,
         doc: Option<&'a Document>,
@@ -715,7 +845,8 @@ impl Expression {
     }
 
     /// [`evaluate_serde`](Self::evaluate_serde) with bindings, an optional input (`None` =
-    /// undefined) and an optional result (`None` = undefined).
+    /// undefined) and an optional result (`None` = undefined). The result borrows the expression,
+    /// `json`, the bindings and the scratch (see [Result lifetimes](Expression#result-lifetimes)).
     #[cfg(feature = "serde_json")]
     pub fn evaluate_serde_with_opt<'a>(
         &'a self,
@@ -738,7 +869,8 @@ impl Expression {
     /// `undefined`), without building a `String` or a `serde_json::Value` first. The text is
     /// capped (`D1015`): at `opts.max_bytes` when set, else at [`Limits::max_arena_bytes`] when
     /// the expression has that limit (a result that shares sub-values can serialise to far more
-    /// than it occupies), else not at all. Returns whether anything was written.
+    /// than it occupies), else not at all. Returns whether anything was written. Nothing stays
+    /// borrowed after the call.
     ///
     /// ```
     /// use jsonata2rust::{Engine, JsonOptions, Scratch};
@@ -769,6 +901,7 @@ impl Expression {
     /// JSON text of the result (empty string = undefined). Allocates; use the other methods on a
     /// hot path. With [`Limits::max_arena_bytes`] set, the text is capped at that size as well
     /// (`D1015`): a result that shares sub-values can serialise to far more than it occupies.
+    /// The returned `String` borrows nothing; for an owned tree see `evaluate_owned`.
     pub fn evaluate_json(&self, json: &str) -> Result<String> {
         let engine = Engine { inner: self.engine.clone() };
         let doc = engine.parse_json(json)?;

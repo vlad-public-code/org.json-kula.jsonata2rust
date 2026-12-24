@@ -1,0 +1,81 @@
+name: Publish
+
+# Publishes to crates.io when a person creates a release in GitHub (Releases -> Draft a new release ->
+# choose or create the tag vX.Y.Z -> Publish release). Nothing else starts it: not a push, not a merge,
+# not a tag created by other means, and not a draft or pre-release.
+#
+# Before publishing it checks that the tag matches the version in Cargo.toml, that the tagged commit is
+# on `main` and has a passing CI run, and that the CHANGELOG has a section for the version. Publishing
+# uses crates.io Trusted Publishing (a short-lived token obtained from GitHub's OIDC identity: no API
+# token is stored in the repository). One-time setup and the full procedure: docs/releasing.md.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+# one release at a time; a second run waits instead of racing the first
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verify:
+    # a pre-release is never published to crates.io by this workflow
+    if: github.event.release.prerelease == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # to read the CI result of the tagged commit
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: The tag matches Cargo.toml
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          echo "tag: $TAG   Cargo.toml: $version"
+          test "$TAG" = "v$version" || { echo "::error::tag $TAG does not match Cargo.toml version $version"; exit 1; }
+          grep -q "^## \[$version\]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no section for $version"; exit 1; }
+      - name: The tagged commit is on main
+        run: git merge-base --is-ancestor HEAD origin/main || { echo "::error::the tagged commit is not on main"; exit 1; }
+      - name: CI passed on the tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          result=$(gh run list --workflow CI --commit "$sha" --json conclusion --jq '[.[] | select(.conclusion == "success")] | length')
+          echo "successful CI runs on $sha: $result"
+          test "$result" -ge 1 || { echo "::error::no successful CI run for $sha"; exit 1; }
+      - name: Packaging dry run
+        run: cargo publish --dry-run
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    # The environment is where a required reviewer can be set to approve each publish by hand;
+    # its name must match the one entered in the crate's Trusted Publishing settings on crates.io.
+    environment: crates-io
+    permissions:
+      contents: read
+      id-token: write # lets the job ask GitHub for the OIDC token that crates.io verifies
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+      - run: cargo publish
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

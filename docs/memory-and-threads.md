@@ -53,6 +53,13 @@ numbered requirements and the matrix of `tests/concurrency.rs` (60 cases) are in
 | `Bindings` | yes | yes | |
 | `Scratch` | yes | **no** | single-threaded bump arena plus a keep-alive list; move it, do not share it |
 
+A result `Value<'a>` is `Send + Sync` and borrows the `Expression`, the input and the `Scratch`
+(the expression owns the constants and compiled code a result may point into). The expression and
+the input are borrowed shared, so one expression and one document serve many threads at once; the
+`Scratch` is borrowed exclusively until the result is dead. `evaluate_owned` /
+`evaluate_serde_owned` return an owned `serde_json::Value` that borrows nothing and can be sent
+anywhere (`tests/owned.rs`).
+
 `tests/threads.rs::auto_traits_positive` asserts the first four by compile-time bounds;
 `scratch_is_not_sync` asserts that `Scratch: !Sync` with the ambiguity trick (`AmbiguousIfSync`:
 the call is ambiguous, hence a compile error, exactly when the type is `Sync`).
