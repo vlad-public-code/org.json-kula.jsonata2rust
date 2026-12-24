@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (0.x: the public API may still change between minor versions).
 
-## 0.1.1 (unreleased)
+## [0.1.1] - 2026-12-24
 
 ### Added
 
@@ -32,7 +32,13 @@ All notable changes to this project are documented here. The format follows
   the `let` form, the `compile_fail` of the one-statement form and a function that returns an
   owned result.
 
-## [0.1.0] - unreleased (final text 2026-12-21)
+### Project
+
+- `.github/workflows/publish.yml` publishes to crates.io through Trusted Publishing when a release is
+  published in GitHub, after checking the tag, the CHANGELOG section and the CI result of the commit;
+  `docs/releasing.md` describes the setup and the steps.
+
+## [0.1.0] - 2026-12-24
 
 First release. The entries below describe the state of the release, not a history of the
 development snapshots (that history is in `docs/perf-log.md` and `docs/decisions.md`).
