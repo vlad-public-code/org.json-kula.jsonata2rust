@@ -98,15 +98,17 @@ The workflow runs on GitHub-hosted runners (see [the section below](#github-acti
 
 Two workflows run on every push to `main`.
 
-* `.github/workflows/ci.yml`: in the run on commit `b265b61` (2026-12-23) all 12 jobs passed: `fmt`, `clippy`
-  (also denying undocumented `unsafe` blocks), `doc`, `msrv` (1.85.0), `msrv-cranelift` (1.97.0), `deny`, `miri`,
-  and `test` and `cranelift` on `ubuntu-latest` and `windows-latest`.
+* `.github/workflows/ci.yml`: all 11 jobs passed in the runs on commit `b265b61` (2026-12-23) and on commit
+  `a18a7de` (2026-12-24, the first with the concurrency tests): `fmt`, `clippy` (also denying undocumented
+  `unsafe` blocks), `doc`, `msrv` (1.85.0), `msrv-cranelift` (1.97.0), `deny`, `miri`, and `test` and `cranelift`
+  on `ubuntu-latest` and `windows-latest`.
 * `.github/workflows/macos.yml`: the same two test jobs on a hosted macOS arm64 runner (`macos-latest`); both
   passed in the run on commit `b265b61`, the first time the default-mode tests ran on macOS. They are a separate
   workflow because hosted macOS runners are sometimes not available ("The job was not acquired by Runner of type
   hosted"): while they were part of `ci.yml` that turned the main run red even though every other job passed
   (runs of 2026-12-22 and 2026-12-23; a job-level `continue-on-error` did not prevent it). If a macOS run is
-  cancelled for lack of a runner, re-run that workflow from the Actions tab.
+  cancelled for lack of a runner, re-run that workflow from the Actions tab. The run on `a18a7de` was cancelled
+  that way (neither job got a runner), so the concurrency tests have not run on macOS yet.
 
 The first run (2026-12-21) stopped at a YAML error in the workflow file.
 
