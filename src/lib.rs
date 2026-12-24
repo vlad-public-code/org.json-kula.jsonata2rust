@@ -115,7 +115,7 @@
 //!
 //! ## Cargo features
 //!
-//! * `serde_json` (default): `evaluate_serde*`, [`Bindings::set`], `Value::to_serde` and
+//! * `serde_json` (default): `evaluate_serde*`, `Bindings::set`, `Value::to_serde` and
 //!   `serde::Serialize` for [`Value`].
 //! * `cranelift` (off; needs Rust 1.97): native kernels for numeric loops, enabled per
 //!   expression with [`CompileOptions::with_cranelift`]; without the feature the option is
