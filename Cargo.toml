@@ -1,6 +1,6 @@
 [package]
 name = "jsonata2rust"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.85"
 description = "JSONata compiled to native Rust closures: fast repeated evaluation, full official test-suite conformance"
